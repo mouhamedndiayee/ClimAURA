@@ -6,7 +6,7 @@
   <title>Dashboard climatique — Région de Kaolack | ARD</title>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Syne:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="lib/leaflet/leaflet.css">
-  <link rel="stylesheet" href="css/app.css?v=20261003c">
+  <link rel="stylesheet" href="css/app.css?v=20261210profile3">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect fill='%23267a47' width='32' height='32' rx='6'/><text x='16' y='22' text-anchor='middle' fill='white' font-size='14' font-family='sans-serif'>K</text></svg>">
 </head>
 <body>
@@ -67,12 +67,7 @@
         <div class="nav-label">Cartographie</div>
         <button type="button" class="on" data-p="map" onclick="showP('map')">Carte climatique</button>
         <div class="nav-label">Profil du territoire</div>
-        <button type="button" data-p="syn" onclick="showP('syn')">Synthèse territoriale</button>
-        <button type="button" data-p="clim" onclick="showP('clim')">Climatogramme</button>
-        <button type="button" data-p="temp" onclick="showP('temp')">Régime thermique</button>
-        <button type="button" data-p="prec" onclick="showP('prec')">Régime pluviométrique</button>
-        <button type="button" data-p="tbl" onclick="showP('tbl')">Tableau mensuel</button>
-        <button type="button" data-p="ann" onclick="showP('ann')">Séries &amp; périodes</button>
+        <button type="button" data-p="profile" onclick="showP('profile')">Profil climatique</button>
         <div class="nav-label">Extrêmes &amp; carbone</div>
         <button type="button" data-p="adapt" onclick="showP('adapt')">Extrêmes climatiques</button>
         <button type="button" data-p="carbon" onclick="showP('carbon')">Carbone</button>
@@ -120,6 +115,17 @@
         <div class="kpi"><div class="v" id="k-rd">—</div><div class="l">Jours pluvieux (j/an)</div></div>
         <div class="kpi"><div class="v" id="k-rad">—</div><div class="l">Rayonnement (kWh/m²/j)</div></div>
         <div class="kpi"><div class="v" id="k-et">—</div><div class="l">ETP (mm/an)</div></div>
+      </div>
+
+      <div class="panel" id="p-profile">
+        <div class="profile-jump" aria-label="Navigation du profil">
+          <button type="button" data-section="syn">Synthèse</button>
+          <button type="button" data-section="clim">Climatogramme</button>
+          <button type="button" data-section="temp">Température</button>
+          <button type="button" data-section="prec">Pluie</button>
+          <button type="button" data-section="tbl">Tableau</button>
+          <button type="button" data-section="ann">Séries</button>
+        </div>
       </div>
 
       <div class="panel" id="p-syn">
@@ -254,6 +260,22 @@
 
       <div class="panel on" id="p-map">
         <div class="map-toolbar">
+          <label for="map-mode">Type de carte</label>
+          <select id="map-mode" onchange="if (window.CLIM_MAP) CLIM_MAP.setMode(this.value)">
+            <option value="choropleth" selected>Choroplèthe</option>
+            <option value="isopleth">Isolignes</option>
+          </select>
+          <label for="map-territory">Territoire</label>
+          <select id="map-territory" onchange="if (window.CLIM_MAP) CLIM_MAP.setTerritory(this.value)">
+            <option value="all" selected>Toute la région</option>
+            <option value="KAOLACK">Kaolack</option>
+            <option value="GUINGUINEO">Guinguinéo</option>
+            <option value="NIORO DU RIP">Nioro du Rip</option>
+          </select>
+          <label for="map-commune">Commune</label>
+          <select id="map-commune" onchange="if (window.CLIM_MAP) CLIM_MAP.setCommune(this.value)">
+            <option value="all" selected>Toutes les communes</option>
+          </select>
           <label for="map-indicator">Indicateur</label>
           <select id="map-indicator" onchange="if (window.CLIM_MAP) CLIM_MAP.setField(this.value)">
             <option value="precip_mean">Pluie moyenne (mm/an)</option>
@@ -436,7 +458,7 @@
   <script src="js/api.js?v=20261003c?v=20261003c"></script>
   <script src="js/charts.js?v=20261003c?v=20261003c"></script>
   <script src="lib/leaflet/leaflet.js"></script>
-  <script src="js/map.js?v=20261003c?v=20261003c"></script>
-  <script src="js/app.js?v=20261003c?v=20261003c"></script>
+  <script src="js/map.js?v=20261210commune2"></script>
+  <script src="js/app.js?v=20261210profile4"></script>
 </body>
 </html>

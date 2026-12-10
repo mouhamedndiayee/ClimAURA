@@ -605,9 +605,11 @@
     if (!series || !series.length || typeof Chart === 'undefined') return;
     var el = document.getElementById(canvasId);
     if (!el) return;
-    if (CH.destroyOne) CH.destroyOne(canvasId);
-    else if (window._seriesCharts && window._seriesCharts[canvasId]) {
+    if (window._seriesCharts && window._seriesCharts[canvasId]) {
       try { window._seriesCharts[canvasId].destroy(); } catch (e) {}
+      delete window._seriesCharts[canvasId];
+    } else if (CH.destroyOne) {
+      CH.destroyOne(canvasId);
     }
     window._seriesCharts = window._seriesCharts || {};
     window._seriesCharts[canvasId] = new Chart(el, {
@@ -637,7 +639,7 @@
     });
   }
 
-  function renderCarbon(entity) {
+  function renderCarbon(pt, entity) {
     if (!window.CLIM_ABC || !entity) return;
     var carb = CLIM_ABC.carbonSummary(entity);
     if ($('k-cstock')) {
@@ -770,7 +772,7 @@
       // KPI rayonnement si pack local dispo (sans bloquer)
       setTimeout(function () { if (!loaded.nasa) window.loadNasaPower(); }, 100);
       renderAbcExtremesCharts(extremes);
-      renderCarbon(entity);
+      renderCarbon(pt, entity);
 
       if ($('data-source-pill')) {
         $('data-source-pill').textContent = 'Données territoriales';
@@ -912,6 +914,11 @@
   window.runCompare = function () { showP("ann"); };
 
   var VIEW_META = {
+    profile: {
+      title: 'Profil climatique',
+      purpose: 'Six analyses climatiques réunies dans une page interactive avec sections déroulantes.',
+      source: 'Données territoriales', sourceStyle: 'abc'
+    },
     syn: {
       title: 'Synthèse territoriale',
       purpose: 'Vue d’ensemble : indicateurs clés et lecture globale du territoire sélectionné.',
@@ -1076,8 +1083,63 @@
   };
 
 
+  function openUnifiedProfile(section) {
+    var profile = $('p-profile');
+    if (!profile) return;
+    document.querySelectorAll('.profile-jump button').forEach(function (button) {
+      button.classList.toggle('on', button.getAttribute('data-section') === section);
+    });
+    var details = document.getElementById('profile-' + section);
+    if (details) {
+      details.open = true;
+      setTimeout(function () { details.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 40);
+    }
+  }
+
+  function buildUnifiedProfile() {
+    var profile = $('p-profile');
+    if (!profile || profile.getAttribute('data-built') === 'true') return;
+    var sections = [
+      ['syn', 'Synthèse territoriale'],
+      ['clim', 'Climatogramme'],
+      ['temp', 'Régime thermique'],
+      ['prec', 'Régime pluviométrique'],
+      ['tbl', 'Tableau mensuel'],
+      ['ann', 'Séries & périodes']
+    ];
+    sections.forEach(function (item, index) {
+      var source = $('p-' + item[0]);
+      if (!source) return;
+      var details = document.createElement('details');
+      details.className = 'profile-accordion';
+      details.id = 'profile-' + item[0];
+      details.open = index === 0;
+      var summary = document.createElement('summary');
+      summary.textContent = item[1];
+      var body = document.createElement('div');
+      body.className = 'profile-accordion-body';
+      body.appendChild(source);
+      details.appendChild(summary);
+      details.appendChild(body);
+      profile.appendChild(details);
+    });
+    profile.setAttribute('data-built', 'true');
+    profile.querySelectorAll('.profile-jump button').forEach(function (button) {
+      button.addEventListener('click', function () {
+        openUnifiedProfile(button.getAttribute('data-section'));
+      });
+    });
+  }
+
   window.showP = function (id) {
     if (id === 'multi') id = 'ann';
+    var unifiedIds = ['syn', 'clim', 'temp', 'prec', 'tbl', 'ann'];
+    var requestedProfileSection = unifiedIds.indexOf(id) !== -1 ? id : null;
+    if (requestedProfileSection) id = 'profile';
+    if (id === 'profile') {
+      buildUnifiedProfile();
+      setTimeout(function () { openUnifiedProfile(requestedProfileSection || 'syn'); }, 0);
+    }
     document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('on'); });
     document.querySelectorAll('.nav button').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-p') === id);
@@ -1105,7 +1167,7 @@
     if (id === 'fc' && !loaded.fc) {
       setTimeout(function () { window.loadForecast(); }, 50);
     }
-    if (id === 'ann') {
+    if (id === 'profile' || id === 'ann') {
       setTimeout(function () {
         if (typeof window.loadMulti === 'function') window.loadMulti();
       }, 50);
@@ -1138,6 +1200,7 @@
   };
 
   document.addEventListener('DOMContentLoaded', function () {
+    buildUnifiedProfile();
     if (location.protocol === 'file:') {
       var b = $('file-banner');
       if (b) b.style.display = 'block';
