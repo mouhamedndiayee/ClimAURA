@@ -1,0 +1,17 @@
+ARD Kaolack — Module climatique
+================================
+
+Lancement : LANCER_SERVEUR.bat  →  http://127.0.0.1:8080/
+
+Données locales (prioritaires)
+  data/abcmap/     profils territoriaux
+  data/nasa/       rayonnement / ETP (44 points)
+  data/openmeteo/  archive (complété à la demande, sans doublon)
+  data/climate/    projections (idem)
+
+Le serveur enregistre tout nouvel appel API manquant dans data/… 
+sans écraser un fichier déjà présent.
+
+Navigation publique (sans jargon fournisseur)
+  Profil territorial · Séries & périodes · Extrêmes · Carbone
+  Actualisations : Rayonnement · Prévisions · Projections

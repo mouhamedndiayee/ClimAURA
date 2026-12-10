@@ -1,0 +1,701 @@
+{
+  "source": "ABC-Map FAO — exports Baseline Adaptation + Carbone",
+  "zone": "Région de Kaolack (Sénégal)",
+  "exported": "2026-09-30 / 2026-10-01",
+  "period": "1981–2024/2025 (~44 ans, ERA5-Land via ABC-Map)",
+  "levels": {
+    "region": 1,
+    "departement": 3,
+    "commune": 41
+  },
+  "indicators": [
+    "climatogramme (T° et pluie mensuelles moyennes)",
+    "température moyenne annuelle (série)",
+    "précipitation annuelle totale (série)",
+    "jours de chaleur extrême / an",
+    "jours secs / an",
+    "jours de pluies fortes / an",
+    "répartition de l’altitude",
+    "stock total de carbone",
+    "valeur sociale du carbone (VSC min/max)"
+  ],
+  "entities": [
+    {
+      "id": "region_de_kaolack",
+      "name": "Région de Kaolack",
+      "level": "region",
+      "summary": {
+        "precip_mean": 603.0,
+        "precip_min": 394.2,
+        "precip_max": 810.1,
+        "years": "1981-2024",
+        "tmean": 27.08,
+        "heat_days_mean": 127.7,
+        "dry_days_mean": 298.9,
+        "precip_monthly_sum": 798.6
+      }
+    },
+    {
+      "id": "guingineo",
+      "name": "Guingineo",
+      "level": "departement",
+      "summary": {
+        "precip_mean": 494.2,
+        "precip_min": 301.6,
+        "precip_max": 707.3,
+        "years": "1981-2024",
+        "tmean": 27.21,
+        "heat_days_mean": 152.5,
+        "dry_days_mean": 307.5,
+        "precip_monthly_sum": 621.6
+      }
+    },
+    {
+      "id": "kaolack",
+      "name": "Kaolack",
+      "level": "departement",
+      "summary": {
+        "precip_mean": 579.8,
+        "precip_min": 372.3,
+        "precip_max": 818.1,
+        "years": "1981-2024",
+        "tmean": 27.04,
+        "heat_days_mean": 132.1,
+        "dry_days_mean": 301.2,
+        "precip_monthly_sum": 718.2
+      }
+    },
+    {
+      "id": "nioro",
+      "name": "Nioro",
+      "level": "departement",
+      "summary": {
+        "precip_mean": 676.5,
+        "precip_min": 446.7,
+        "precip_max": 881.4,
+        "years": "1981-2024",
+        "tmean": 27.04,
+        "heat_days_mean": 111.5,
+        "dry_days_mean": 292.7,
+        "precip_monthly_sum": 798.6
+      }
+    },
+    {
+      "id": "mandongo",
+      "name": "Mandongo",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 667.7,
+        "precip_min": 440.5,
+        "precip_max": 955.9,
+        "years": "1981-2024",
+        "tmean": 26.88,
+        "heat_days_mean": 108.2,
+        "dry_days_mean": 294.6,
+        "precip_monthly_sum": 744.4
+      }
+    },
+    {
+      "id": "dabaly",
+      "name": "Dabaly",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 672.4,
+        "precip_min": 434.5,
+        "precip_max": 882.6,
+        "years": "1981-2024",
+        "tmean": 27.23,
+        "heat_days_mean": 118.4,
+        "dry_days_mean": 293.1,
+        "precip_monthly_sum": 740.4
+      }
+    },
+    {
+      "id": "dara_mboss",
+      "name": "Dara Mboss",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 489.2,
+        "precip_min": 295.6,
+        "precip_max": 716.8,
+        "years": "1981-2024",
+        "tmean": 27.47,
+        "heat_days_mean": 162.4,
+        "dry_days_mean": 308.1,
+        "precip_monthly_sum": 556.9
+      }
+    },
+    {
+      "id": "darou_salam",
+      "name": "Darou Salam",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 647.4,
+        "precip_min": 407.6,
+        "precip_max": 839.3,
+        "years": "1981-2024",
+        "tmean": 27.19,
+        "heat_days_mean": 123.3,
+        "dry_days_mean": 295.5,
+        "precip_monthly_sum": 720.7
+      }
+    },
+    {
+      "id": "dya",
+      "name": "Dya",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 529.7,
+        "precip_min": 340.4,
+        "precip_max": 784.2,
+        "years": "1981-2024",
+        "tmean": 26.98,
+        "heat_days_mean": 134.3,
+        "dry_days_mean": 305.8,
+        "precip_monthly_sum": 606.9,
+        "tmean_from_climato": 26.94
+      }
+    },
+    {
+      "id": "fass",
+      "name": "Fass",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 472.4,
+        "precip_min": 282.8,
+        "precip_max": 690.8,
+        "years": "1981-2024",
+        "tmean": 27.15,
+        "heat_days_mean": 149.8,
+        "dry_days_mean": 310.2,
+        "precip_monthly_sum": 531.2
+      }
+    },
+    {
+      "id": "gagnick",
+      "name": "Gagnick",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 495.9,
+        "precip_min": 299.7,
+        "precip_max": 725.4,
+        "years": "1981-2024",
+        "tmean": 27.16,
+        "heat_days_mean": 147.3,
+        "dry_days_mean": 308.1,
+        "precip_monthly_sum": 558.9
+      }
+    },
+    {
+      "id": "gaintie_kaye",
+      "name": "Gaintie Kaye",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 654.2,
+        "precip_min": 418.5,
+        "precip_max": 917.4,
+        "years": "1981-2024",
+        "tmean": 26.97,
+        "heat_days_mean": 115.1,
+        "dry_days_mean": 295.5,
+        "precip_monthly_sum": 736.1
+      }
+    },
+    {
+      "id": "gandiaye",
+      "name": "Gandiaye",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 543.7,
+        "precip_min": 334.7,
+        "precip_max": 801.9,
+        "years": "1981-2024",
+        "tmean": 26.91,
+        "heat_days_mean": 129.4,
+        "dry_days_mean": 305.7,
+        "precip_monthly_sum": 616.8
+      }
+    },
+    {
+      "id": "guinguineo",
+      "name": "Guinguineo",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 495.3,
+        "precip_min": 297.9,
+        "precip_max": 701.6,
+        "years": "1981-2024",
+        "tmean": 27.28,
+        "heat_days_mean": 155.3,
+        "dry_days_mean": 307.7,
+        "precip_monthly_sum": 557.5
+      }
+    },
+    {
+      "id": "kahone",
+      "name": "Kahone",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 533.1,
+        "precip_min": 330.5,
+        "precip_max": 780.5,
+        "years": "1981-2024",
+        "tmean": 27.15,
+        "heat_days_mean": 143.0,
+        "dry_days_mean": 305.3,
+        "precip_monthly_sum": 635.8
+      }
+    },
+    {
+      "id": "kaolack",
+      "name": "Kaolack",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 554.2,
+        "precip_min": 355.2,
+        "precip_max": 806.6,
+        "years": "1981-2024",
+        "tmean": 27.07,
+        "heat_days_mean": 136.5,
+        "dry_days_mean": 303.4,
+        "precip_monthly_sum": 635.8
+      }
+    },
+    {
+      "id": "kayemor",
+      "name": "Kayemor",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 659.0,
+        "precip_min": 435.3,
+        "precip_max": 849.8,
+        "years": "1981-2024",
+        "tmean": 27.36,
+        "heat_days_mean": 124.3,
+        "dry_days_mean": 293.8,
+        "precip_monthly_sum": 738.3
+      }
+    },
+    {
+      "id": "keur_baka",
+      "name": "Keur Baka",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 622.3,
+        "precip_min": 386.6,
+        "precip_max": 884.6,
+        "years": "1981-2024",
+        "tmean": 27.08,
+        "heat_days_mean": 127.0,
+        "dry_days_mean": 298.4,
+        "precip_monthly_sum": 704.8
+      }
+    },
+    {
+      "id": "keur_maba_diakhou",
+      "name": "Keur Maba Diakhou",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 701.9,
+        "precip_min": 439.9,
+        "precip_max": 934.1,
+        "years": "1981-2024",
+        "tmean": 26.87,
+        "heat_days_mean": 99.2,
+        "dry_days_mean": 290.4,
+        "precip_monthly_sum": 798.6
+      }
+    },
+    {
+      "id": "keur_madiabel",
+      "name": "Keur Madiabel",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 660.6,
+        "precip_min": 432.7,
+        "precip_max": 965.1,
+        "years": "1981-2024",
+        "tmean": 26.91,
+        "heat_days_mean": 112.9,
+        "dry_days_mean": 295.6,
+        "precip_monthly_sum": 744.4
+      }
+    },
+    {
+      "id": "keur_soce",
+      "name": "Keur Soce",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 626.9,
+        "precip_min": 398.1,
+        "precip_max": 926.8,
+        "years": "1981-2024",
+        "tmean": 27.01,
+        "heat_days_mean": 126.2,
+        "dry_days_mean": 298.6,
+        "precip_monthly_sum": 718.2
+      }
+    },
+    {
+      "id": "khelkom_biram",
+      "name": "Khelkom Biram",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 518.7,
+        "precip_min": 327.9,
+        "precip_max": 768.6,
+        "years": "1981-2024",
+        "tmean": 27.07,
+        "heat_days_mean": 138.9,
+        "dry_days_mean": 306.5,
+        "precip_monthly_sum": 595.9,
+        "tmean_from_climato": 27.03
+      }
+    },
+    {
+      "id": "latmingue",
+      "name": "Latmingue",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 589.6,
+        "precip_min": 362.5,
+        "precip_max": 816.3,
+        "years": "1981-2024",
+        "tmean": 27.19,
+        "heat_days_mean": 137.7,
+        "dry_days_mean": 300.3,
+        "precip_monthly_sum": 665.6
+      }
+    },
+    {
+      "id": "mbadakhoune",
+      "name": "Mbadakhoune",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 526.4,
+        "precip_min": 322.4,
+        "precip_max": 768.4,
+        "years": "1981-2024",
+        "tmean": 27.16,
+        "heat_days_mean": 144.2,
+        "dry_days_mean": 305.6,
+        "precip_monthly_sum": 625.0
+      }
+    },
+    {
+      "id": "mboss",
+      "name": "Mboss",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 473.2,
+        "precip_min": 285.0,
+        "precip_max": 680.5,
+        "years": "1981-2024",
+        "tmean": 27.38,
+        "heat_days_mean": 158.3,
+        "dry_days_mean": 309.6,
+        "precip_monthly_sum": 533.9
+      }
+    },
+    {
+      "id": "medina_sabakh",
+      "name": "Medina Sabakh",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 686.0,
+        "precip_min": 438.1,
+        "precip_max": 886.2,
+        "years": "1981-2024",
+        "tmean": 27.3,
+        "heat_days_mean": 121.7,
+        "dry_days_mean": 291.8,
+        "precip_monthly_sum": 738.3
+      }
+    },
+    {
+      "id": "ndiaffate",
+      "name": "Ndiaffate",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 596.4,
+        "precip_min": 383.7,
+        "precip_max": 853.2,
+        "years": "1981-2024",
+        "tmean": 27.03,
+        "heat_days_mean": 131.1,
+        "dry_days_mean": 300.2,
+        "precip_monthly_sum": 697.0
+      }
+    },
+    {
+      "id": "ndiago",
+      "name": "Ndiago",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 488.3,
+        "precip_min": 293.3,
+        "precip_max": 690.5,
+        "years": "1981-2024",
+        "tmean": 27.36,
+        "heat_days_mean": 158.4,
+        "dry_days_mean": 308.3,
+        "precip_monthly_sum": 557.5
+      }
+    },
+    {
+      "id": "ndiebel",
+      "name": "Ndiebel",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 500.9,
+        "precip_min": 326.4,
+        "precip_max": 746.8,
+        "years": "1981-2024",
+        "tmean": 26.95,
+        "heat_days_mean": 136.4,
+        "dry_days_mean": 308.1,
+        "precip_monthly_sum": 575.4
+      }
+    },
+    {
+      "id": "ndiedieng",
+      "name": "Ndiedieng",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 651.4,
+        "precip_min": 416.8,
+        "precip_max": 988.6,
+        "years": "1981-2024",
+        "tmean": 26.96,
+        "heat_days_mean": 123.2,
+        "dry_days_mean": 297.0,
+        "precip_monthly_sum": 736.8
+      }
+    },
+    {
+      "id": "ndoffane",
+      "name": "Ndoffane",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 634.3,
+        "precip_min": 395.7,
+        "precip_max": 890.0,
+        "years": "1981-2024",
+        "tmean": 27.07,
+        "heat_days_mean": 119.9,
+        "dry_days_mean": 297.3,
+        "precip_monthly_sum": 699.1
+      }
+    },
+    {
+      "id": "ndrame_escale",
+      "name": "Ndrame Escale",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 677.0,
+        "precip_min": 441.5,
+        "precip_max": 970.6,
+        "years": "1981-2024",
+        "tmean": 26.84,
+        "heat_days_mean": 101.7,
+        "dry_days_mean": 293.6,
+        "precip_monthly_sum": 754.2
+      }
+    },
+    {
+      "id": "ngathie_naoude",
+      "name": "Ngathie Naoude",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 535.6,
+        "precip_min": 324.3,
+        "precip_max": 749.7,
+        "years": "1981-2024",
+        "tmean": 27.33,
+        "heat_days_mean": 153.2,
+        "dry_days_mean": 304.3,
+        "precip_monthly_sum": 621.6
+      }
+    },
+    {
+      "id": "ngayene",
+      "name": "Ngayene",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 669.8,
+        "precip_min": 441.7,
+        "precip_max": 870.1,
+        "years": "1981-2024",
+        "tmean": 27.46,
+        "heat_days_mean": 130.3,
+        "dry_days_mean": 293.4,
+        "precip_monthly_sum": 735.8
+      }
+    },
+    {
+      "id": "nguellou",
+      "name": "Nguellou",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 472.6,
+        "precip_min": 283.1,
+        "precip_max": 678.7,
+        "years": "1981-2024",
+        "tmean": 27.2,
+        "heat_days_mean": 151.8,
+        "dry_days_mean": 309.9,
+        "precip_monthly_sum": 531.2
+      }
+    },
+    {
+      "id": "nioro_du_rip",
+      "name": "Nioro Du Rip",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 663.9,
+        "precip_min": 421.0,
+        "precip_max": 864.6,
+        "years": "1981-2024",
+        "tmean": 27.09,
+        "heat_days_mean": 112.6,
+        "dry_days_mean": 293.7,
+        "precip_monthly_sum": 746.1
+      }
+    },
+    {
+      "id": "ourour",
+      "name": "Ourour",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 498.8,
+        "precip_min": 310.3,
+        "precip_max": 738.7,
+        "years": "1981-2024",
+        "tmean": 27.07,
+        "heat_days_mean": 141.3,
+        "dry_days_mean": 308.0,
+        "precip_monthly_sum": 565.5
+      }
+    },
+    {
+      "id": "panal_wolof",
+      "name": "Panal Wolof",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 465.2,
+        "precip_min": 280.9,
+        "precip_max": 683.9,
+        "years": "1981-2024",
+        "tmean": 27.4,
+        "heat_days_mean": 160.0,
+        "dry_days_mean": 310.4,
+        "precip_monthly_sum": 531.9
+      }
+    },
+    {
+      "id": "paoskoto",
+      "name": "Paoskoto",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 646.9,
+        "precip_min": 411.0,
+        "precip_max": 852.4,
+        "years": "1981-2024",
+        "tmean": 27.09,
+        "heat_days_mean": 117.7,
+        "dry_days_mean": 295.6,
+        "precip_monthly_sum": 720.7
+      }
+    },
+    {
+      "id": "porokhane",
+      "name": "Porokhane",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 693.5,
+        "precip_min": 437.8,
+        "precip_max": 919.7,
+        "years": "1981-2024",
+        "tmean": 27.02,
+        "heat_days_mean": 107.2,
+        "dry_days_mean": 291.3,
+        "precip_monthly_sum": 776.4
+      }
+    },
+    {
+      "id": "sibassor",
+      "name": "Sibassor",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 536.3,
+        "precip_min": 344.0,
+        "precip_max": 792.7,
+        "years": "1981-2024",
+        "tmean": 27.01,
+        "heat_days_mean": 134.7,
+        "dry_days_mean": 305.2,
+        "precip_monthly_sum": 606.9
+      }
+    },
+    {
+      "id": "taiba_niassene",
+      "name": "Taiba Niassene",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 674.0,
+        "precip_min": 442.2,
+        "precip_max": 877.5,
+        "years": "1981-2024",
+        "tmean": 26.95,
+        "heat_days_mean": 107.4,
+        "dry_days_mean": 292.6,
+        "precip_monthly_sum": 756.4
+      }
+    },
+    {
+      "id": "thiare",
+      "name": "Thiare",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 610.3,
+        "precip_min": 378.7,
+        "precip_max": 813.5,
+        "years": "1981-2024",
+        "tmean": 27.26,
+        "heat_days_mean": 135.6,
+        "dry_days_mean": 298.8,
+        "precip_monthly_sum": 690.1
+      }
+    },
+    {
+      "id": "thiomby",
+      "name": "Thiomby",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 538.1,
+        "precip_min": 335.9,
+        "precip_max": 792.5,
+        "years": "1981-2024",
+        "tmean": 26.9,
+        "heat_days_mean": 129.7,
+        "dry_days_mean": 305.9,
+        "precip_monthly_sum": 616.8
+      }
+    },
+    {
+      "id": "wakh_ngouna",
+      "name": "Wakh Ngouna",
+      "level": "commune",
+      "summary": {
+        "precip_mean": 696.9,
+        "precip_min": 444.9,
+        "precip_max": 941.9,
+        "years": "1981-2024",
+        "tmean": 26.8,
+        "heat_days_mean": 93.1,
+        "dry_days_mean": 291.5,
+        "precip_monthly_sum": 798.6
+      }
+    }
+  ]
+}

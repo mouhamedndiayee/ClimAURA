@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard climatique — Région de Kaolack | ARD</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Syne:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="lib/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/app.css?v=20261003c">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect fill='%23267a47' width='32' height='32' rx='6'/><text x='16' y='22' text-anchor='middle' fill='white' font-size='14' font-family='sans-serif'>K</text></svg>">
+</head>
+<body>
+  <div class="load-bar" id="load-bar" aria-hidden="true"></div>
+  <div id="file-banner">
+    <strong>Ouvrez ce dashboard via le serveur ARD</strong>
+    (<code>python server/app.py</code> puis <code>http://localhost:8080/</code>) —
+    les données passent par le cache plateforme, pas par chaque navigateur.
+  </div>
+
+<div class="overlay" id="overlay">
+    <div class="spinner"></div>
+    <div id="overlay-txt">Chargement…</div>
+  </div>
+
+  <div class="layout">
+    <aside class="sb">
+      <h3>1 · Territoire</h3>
+      <p class="hint">Choisissez d’abord le niveau géographique. Les communes proposées dépendent du département sélectionné, afin d’éviter les erreurs de choix.</p>
+      <div class="filt">
+        <label>Niveau</label>
+        <select id="sel-level" onchange="onLevel()">
+          <option value="region" selected>Région de Kaolack (ensemble)</option>
+          <option value="dept">Département</option>
+          <option value="com">Commune</option>
+        </select>
+      </div>
+      <div class="filt" id="wrap-dept">
+        <label>Département</label>
+        <select id="sel-dept" onchange="onDept()">
+          <option value="">— Choisir un département —</option>
+        </select>
+      </div>
+      <div class="filt" id="wrap-com">
+        <label>Commune</label>
+        <select id="sel-com" onchange="onCom()" disabled>
+          <option value="">— Choisir d’abord un département —</option>
+        </select>
+      </div>
+      <div class="filt">
+        <label>Période d’analyse</label>
+        <select id="sel-period">
+          <option value="10">10 ans</option>
+          <option value="20">20 ans</option>
+          <option value="30" selected>30 ans</option>
+          <option value="40">40 ans</option>
+          <option value="50">50 ans</option>
+        </select>
+      </div>
+      <div class="filt-actions">
+        <button class="btn" id="btn-load" type="button" onclick="loadAll()">Actualiser le profil</button>
+        <button class="btn btn-ghost" id="btn-reset" type="button" onclick="resetFilters()">Réinitialiser les filtres</button>
+      </div>
+
+      <h3>2 · Navigation</h3>
+      <p class="hint">De la carte au détail : repérez le territoire, puis affinez avec le profil, les extrêmes et les actualisations.</p>
+      <div class="nav">
+        <div class="nav-label">Cartographie</div>
+        <button type="button" class="on" data-p="map" onclick="showP('map')">Carte climatique</button>
+        <div class="nav-label">Profil du territoire</div>
+        <button type="button" data-p="syn" onclick="showP('syn')">Synthèse territoriale</button>
+        <button type="button" data-p="clim" onclick="showP('clim')">Climatogramme</button>
+        <button type="button" data-p="temp" onclick="showP('temp')">Régime thermique</button>
+        <button type="button" data-p="prec" onclick="showP('prec')">Régime pluviométrique</button>
+        <button type="button" data-p="tbl" onclick="showP('tbl')">Tableau mensuel</button>
+        <button type="button" data-p="ann" onclick="showP('ann')">Séries &amp; périodes</button>
+        <div class="nav-label">Extrêmes &amp; carbone</div>
+        <button type="button" data-p="adapt" onclick="showP('adapt')">Extrêmes climatiques</button>
+        <button type="button" data-p="carbon" onclick="showP('carbon')">Carbone</button>
+        <div class="nav-label">Actualisations</div>
+        <button type="button" data-p="nasa" onclick="showP('nasa')">Rayonnement &amp; ETP</button>
+        <button type="button" data-p="fc" onclick="showP('fc')">Prévisions 14 jours</button>
+        <button type="button" data-p="proj" onclick="showP('proj')">Projections climatiques</button>
+      </div>
+
+      
+
+      <div class="nav" style="margin-top:12px">
+        <button type="button" data-p="src" onclick="showP('src')">Sources &amp; méthode</button>
+      </div>
+
+      <div class="meta">
+        <div><strong>Statut</strong> <span id="api-status" class="status">En attente</span></div>
+        <div><strong>Point</strong> <span id="m-coord">—</span></div>
+        <div><strong>Période</strong> <span id="m-period">—</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="hdr-block">
+        <div>
+          <h2 id="title">Climat — Région de Kaolack</h2>
+          <p id="subtitle">Profil climatique territorial</p>
+          <p id="view-purpose" class="view-purpose">Sélectionnez une vue dans le menu pour afficher les indicateurs.</p>
+          <div class="period-banner" id="period-banner">
+            <span class="pb-label">Période d’étude</span>
+            <span class="pb-value" id="period-banner-value">—</span>
+            <span class="pb-years" id="period-banner-years">—</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+          <div class="pill" id="level-pill">Niveau : Région</div>
+          <div class="pill" id="data-source-pill" style="background:#e8f5ee;color:#1a5c38">Données territoriales</div>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><div class="v" id="k-t">—</div><div class="l">T° moyenne (°C)</div></div>
+        <div class="kpi"><div class="v" id="k-p">—</div><div class="l">Précipitations (mm/an)</div></div>
+        <div class="kpi"><div class="v" id="k-tx">—</div><div class="l">T° max. mensuelle (°C)</div></div>
+        <div class="kpi"><div class="v" id="k-rd">—</div><div class="l">Jours pluvieux (j/an)</div></div>
+        <div class="kpi"><div class="v" id="k-rad">—</div><div class="l">Rayonnement (kWh/m²/j)</div></div>
+        <div class="kpi"><div class="v" id="k-et">—</div><div class="l">ETP (mm/an)</div></div>
+      </div>
+
+      <div class="panel" id="p-syn">
+        <div class="g2">
+          <div class="card">
+            <h3>Climatogramme</h3>
+            <p class="src">Précipitations et température moyenne mensuelle</p>
+            <div class="chart"><canvas id="c-clim-syn"></canvas></div>
+          </div>
+          <div class="card">
+            <h3>Régime thermique</h3>
+            <p class="src">Températures min / moy / max mensuelles</p>
+            <div class="chart"><canvas id="c-temp-syn"></canvas></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Lecture territoriale</h3>
+          <p class="narr" id="narrative">Chargement du profil en cours…</p>
+        </div>
+      </div>
+
+      <div class="panel" id="p-clim">
+        <div class="card">
+          <h3>Climatogramme mensuel</h3>
+          <p class="src">Cumul pluviométrique et température moyenne</p>
+          <div class="chart tall"><canvas id="c-clim"></canvas></div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h3>Lecture du climatogramme</h3>
+          <p class="narr" id="clim-narr">—</p>
+        </div>
+      </div>
+
+      <div class="panel" id="p-temp">
+        <div class="card">
+          <h3>Régime thermique</h3>
+          <p class="src">Températures minimales, moyennes et maximales</p>
+          <div class="chart tall"><canvas id="c-temp"></canvas></div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h3>Analyse thermique</h3>
+          <p class="narr" id="temp-narr">—</p>
+        </div>
+      </div>
+
+      <div class="panel" id="p-prec">
+        <div class="card">
+          <h3>Régime pluviométrique</h3>
+          <p class="src">Cumul mensuel moyen et jours avec précipitations ≥ 1 mm</p>
+          <div class="chart tall"><canvas id="c-prec"></canvas></div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h3>Analyse pluviométrique</h3>
+          <p class="narr" id="prec-narr">—</p>
+        </div>
+      </div>
+
+      <div class="panel" id="p-tbl">
+        <div class="card">
+          <h3>Tableau des normales mensuelles</h3>
+          <p class="src">Moyennes sur la période demandée (un mois = moyenne de tous les mois de ce nom)</p>
+          <div class="tbl-wrap">
+            <table id="tbl"><thead></thead><tbody></tbody></table>
+          </div>
+          <p class="note" id="tbl-note"></p>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h3>Analyse mensuelle</h3>
+          <p class="narr" id="month-narr">Les écarts saisonniers apparaîtront après le chargement du profil.</p>
+        </div>
+      </div>
+
+      
+            <div class="panel" id="p-ann">
+        <div class="card">
+          <h3>Synthèse de la période</h3>
+          <p class="src" id="multi-src">Actualisez le profil pour afficher la période d’étude.</p>
+          <div class="tbl-wrap" style="margin-top:10px">
+            <table>
+              <thead><tr><th>Période</th><th>T° moyenne</th><th>Pluie annuelle</th><th>Jours chaleur extr.</th><th>Jours secs</th></tr></thead>
+              <tbody id="multi-ann-body"><tr><td colspan="5">—</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="g2" style="margin-top:12px">
+          <div class="card">
+            <h3>Température annuelle</h3>
+            <p class="src">Moyenne annuelle et tendance sur la période</p>
+            <div class="chart tall"><canvas id="c-ann-t"></canvas></div>
+          </div>
+          <div class="card">
+            <h3>Précipitations annuelles</h3>
+            <p class="src">Cumul annuel et tendance</p>
+            <div class="chart tall"><canvas id="c-ann-p"></canvas></div>
+          </div>
+        </div>
+        <div class="g2" style="margin-top:12px">
+          <div class="card">
+            <h3>Pluie mensuelle (normales)</h3>
+            <p class="src">Profil chargé</p>
+            <div class="chart"><canvas id="c-multi-p"></canvas></div>
+          </div>
+          <div class="card">
+            <h3>Température mensuelle (normales)</h3>
+            <p class="src">Profil chargé</p>
+            <div class="chart"><canvas id="c-multi-t"></canvas></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h3>Tableau annuel</h3>
+          <p class="src">Une ligne par année</p>
+          <div class="tbl-wrap">
+            <table id="tbl-ann"><thead></thead><tbody></tbody></table>
+          </div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h3>Normales mensuelles</h3>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Mois</th><th>T° moyenne (°C)</th><th>Pluie (mm)</th></tr></thead>
+              <tbody id="multi-month-body"><tr><td colspan="3">—</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h3>Analyse</h3>
+          <p class="narr" id="ann-narr">Actualisez le profil pour afficher l’analyse.</p>
+          <p class="narr" id="multi-narr" style="margin-top:8px"></p>
+        </div>
+      </div>
+
+
+      <div class="panel on" id="p-map">
+        <div class="map-toolbar">
+          <label for="map-indicator">Indicateur</label>
+          <select id="map-indicator" onchange="if (window.CLIM_MAP) CLIM_MAP.setField(this.value)">
+            <option value="precip_mean">Pluie moyenne (mm/an)</option>
+            <option value="tmean">Température moyenne (°C)</option>
+            <option value="heat_days">Jours de chaleur extrême / an</option>
+            <option value="dry_days">Jours secs / an</option>
+          </select>
+        </div>
+        <div class="map-layout">
+          <div id="clim-map" role="img" aria-label="Carte des communes de Kaolack"></div>
+          <div>
+            <div id="map-legend"></div>
+            <div id="map-popup" style="margin-top:12px">
+              <div class="map-leg-title">Sélection</div>
+              <div id="map-popup-body">Cliquez une commune pour afficher ses indicateurs et synchroniser les filtres du profil.</div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h3>Lecture cartographique</h3>
+          <p class="narr">
+            Cette carte présente les communes de la région de Kaolack selon l’indicateur choisi.
+            Les classes de couleurs sont calculées sur la distribution des valeurs entre communes.
+            Un clic sélectionne le territoire et permet d’en ouvrir le profil détaillé dans les autres vues.
+          </p>
+        </div>
+      </div>
+
+      <div class="panel" id="p-nasa">
+        <div class="g2">
+          <div class="card">
+            <h3>Rayonnement solaire (ALLSKY)</h3>
+            <p class="src">Rayonnement solaire (kWh/m²/jour)</p>
+            <div class="chart"><canvas id="c-rad"></canvas></div>
+          </div>
+          <div class="card">
+            <h3>Évapotranspiration (ET0)</h3>
+            <p class="src">Évapotranspiration (mm/jour)</p>
+            <div class="chart"><canvas id="c-et"></canvas></div>
+          </div>
+        </div>
+        <div class="g3">
+          <div class="ci"><div class="v" id="nasa-rad-ann">—</div><div class="l">Rayonnement moyen (kWh/m²/j)</div></div>
+          <div class="ci"><div class="v" id="nasa-et-ann">—</div><div class="l">ETP annuelle (mm)</div></div>
+          <div class="ci"><div class="v" id="nasa-period">—</div><div class="l">Période de référence</div></div>
+        </div>
+        <div class="card" style="margin-top:8px">
+          <p class="narr" id="nasa-note">Données de rayonnement et d’évapotranspiration pour le territoire sélectionné.</p>
+        </div>
+      </div>
+
+
+      <div class="panel" id="p-adapt">
+        <div class="kpis" style="margin-bottom:14px">
+          <div class="kpi"><div class="v" id="k-heat">—</div><div class="l">Jours de chaleur extrême / an</div></div>
+          <div class="kpi"><div class="v" id="k-dry">—</div><div class="l">Jours secs / an</div></div>
+          <div class="kpi"><div class="v" id="k-xp">—</div><div class="l">Jours de pluie forte / an</div></div>
+          <div class="kpi"><div class="v" id="k-frost">—</div><div class="l">Jours frais (indicatif)</div></div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <h3>Chaleur extrême — série annuelle</h3>
+            <p class="src">Jours / an</p>
+            <div class="chart"><canvas id="c-heat-series"></canvas></div>
+          </div>
+          <div class="card">
+            <h3>Jours secs — série annuelle</h3>
+            <p class="src">Jours / an</p>
+            <div class="chart"><canvas id="c-dry-series"></canvas></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h3>Lecture adaptation</h3>
+          <p class="narr" id="adapt-narr">Actualisez le profil pour afficher les extrêmes climatiques.</p>
+          <ul class="adapt-list" id="adapt-list"></ul>
+        </div>
+</div>
+
+      <div class="panel" id="p-proj">
+        <div class="card">
+          <h3>Projections climatiques</h3>
+          <p class="src">Scénarios climatiques · période récente vs futur proche</p>
+          <div class="filt" style="max-width:300px;margin-bottom:10px">
+            <label style="font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase">Modèle</label>
+            <select id="clim-model" onchange="loadClimateProj()" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--sf2)">
+              <option value="MRI_AGCM3_2_S" selected>EC-Earth3-Veg-LR (recommandé)</option>
+              <option value="MRI_AGCM3_2_S">MRI-AGCM3-2-S (Japon)</option>
+              <option value="AWI_CM_1_1_MR">AWI-CM-1-1-MR</option>
+              <option value="CMCC_CM2_VHR4">CMCC-CM2-VHR4</option>
+            </select>
+          </div>
+          <div class="g2">
+            <div class="chart"><canvas id="c-proj-t"></canvas></div>
+            <div class="chart"><canvas id="c-proj-p"></canvas></div>
+          </div>
+          <p class="note" id="proj-note">Sélectionnez un modèle pour afficher les tendances projetées.</p>
+        </div>
+      </div>
+
+      <div class="panel" id="p-fc">
+        <div class="card">
+          <h3>Prévisions à 14 jours</h3>
+          <p class="src">Horizon de 14 jours</p>
+          <div class="chart tall"><canvas id="c-fc"></canvas></div>
+        </div>
+      </div>
+
+      <div class="panel" id="p-carbon">
+        <div class="kpis" style="margin-bottom:14px">
+          <div class="kpi"><div class="v" id="k-cstock">—</div><div class="l">Stock de carbone (t)</div></div>
+          <div class="kpi"><div class="v" id="k-vscmax">—</div><div class="l">VSC haute (USD/tCO₂e)</div></div>
+          <div class="kpi"><div class="v" id="k-vscmin">—</div><div class="l">VSC basse (USD/tCO₂e)</div></div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <h3>Stock total de carbone</h3>
+            <p class="src">Quantité de carbone stockée sur le territoire (série annuelle)</p>
+            <div class="chart tall"><canvas id="c-carbon-stock"></canvas></div>
+          </div>
+          <div class="card">
+            <h3>Valeur sociale du carbone (VSC)</h3>
+            <p class="src">Fourchette basse / haute du coût social d’une tonne de CO₂</p>
+            <div class="chart tall"><canvas id="c-carbon-vsc"></canvas></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h3>Comprendre ces indicateurs</h3>
+          <p class="narr" id="carbon-narr">Actualisez le profil pour afficher la lecture carbone du territoire.</p>
+        </div>
+        <div class="card guide" style="margin-top:12px">
+          <h3>À quoi servent le stock et la VSC ?</h3>
+          <p class="narr">
+            Le <strong>stock de carbone</strong> mesure la quantité de carbone déjà présente dans les sols, la végétation et la biomasse du territoire.
+            Plus ce stock est élevé et stable, plus le territoire contribue à limiter le CO₂ dans l’atmosphère.
+            Une hausse du stock dans le temps traduit en général une <strong>séquestration nette</strong> (reboisement, restauration, bonnes pratiques agricoles) ;
+            une baisse signale au contraire des pertes (défrichement, dégradation des sols).
+          </p>
+          <p class="narr" style="margin-top:8px">
+            La <strong>valeur sociale du carbone (VSC)</strong> estime le coût pour la société d’émettre une tonne de CO₂ supplémentaire
+            (impacts sur la santé, l’agriculture, les infrastructures, etc.). On affiche une fourchette :
+            une valeur <strong>basse</strong> (scénario prudent) et une valeur <strong>haute</strong> (scénario plus exigeant).
+            Multiplier le stock (ou le gain de séquestration) par la VSC donne un ordre de grandeur de l’intérêt économique et social
+            des actions de protection ou de restauration pour le territoire.
+          </p>
+          <p class="narr" style="margin-top:8px">
+            Pour l’ARD et les communes, ces indicateurs aident à prioriser les projets de reboisement, d’agroforesterie et de gestion durable des terres,
+            et à argumenter leur intérêt au-delà du seul bilan climatique.
+          </p>
+        </div>
+      </div>
+
+      <div class="panel" id="p-src">
+        <div class="card">
+          <h3>Sources &amp; méthode</h3>
+          <p class="narr" style="margin-bottom:12px">
+            Ce module présente le climat de la région de Kaolack à l’échelle régionale, départementale et communale.
+            Les indicateurs (températures, pluies, extrêmes, carbone, rayonnement) sont calculés pour le territoire sélectionné
+            et mis à jour selon les données disponibles sur la plateforme ARD.
+          </p>
+          <p class="narr">
+            La période d’étude affichée en en-tête correspond à la série utilisée pour le profil courant.
+            Les vues « Actualisations » complètent le profil avec le rayonnement, les prévisions à court terme
+            et, lorsque c’est possible, des comparaisons sur plusieurs horizons temporels.
+          </p>
+          <p class="narr" style="margin-top:10px">
+            Les valeurs sont exprimées en unités courantes (°C, mm, jours, kWh/m²/j) pour une lecture directe
+            par les services techniques et le public.
+          </p>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Ordre important : Chart → config → api → charts → app -->
+  <script src="lib/chart.umd.min.js?v=20261003c?v=20261003c"></script>
+  <script src="js/config.js?v=20261003c?v=20261003c"></script>
+  <script src="js/abcmap.js?v=20261003c?v=20261003c"></script>
+  <script src="js/offline.js?v=20261003c?v=20261003c"></script>
+  <script src="js/api.js?v=20261003c?v=20261003c"></script>
+  <script src="js/charts.js?v=20261003c?v=20261003c"></script>
+  <script src="lib/leaflet/leaflet.js"></script>
+  <script src="js/map.js?v=20261003c?v=20261003c"></script>
+  <script src="js/app.js?v=20261003c?v=20261003c"></script>
+</body>
+</html>

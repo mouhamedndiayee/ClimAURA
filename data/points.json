@@ -1,0 +1,310 @@
+[
+  {
+    "id": "region_de_kaolack",
+    "name": "Région de Kaolack",
+    "level": "region",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "kaolack",
+    "name": "Kaolack",
+    "level": "departement",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "guingineo",
+    "name": "Guinguinéo",
+    "level": "departement",
+    "lat": 14.27,
+    "lon": -15.95
+  },
+  {
+    "id": "nioro",
+    "name": "Nioro du Rip",
+    "level": "departement",
+    "lat": 13.75,
+    "lon": -15.78
+  },
+  {
+    "id": "dya",
+    "name": "Dya",
+    "level": "commune",
+    "lat": 14.18,
+    "lon": -16.12
+  },
+  {
+    "id": "gaintie_kaye",
+    "name": "Gainthé Kaye",
+    "level": "commune",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "gandiaye",
+    "name": "Gandiaye",
+    "level": "commune",
+    "lat": 14.23,
+    "lon": -16.27
+  },
+  {
+    "id": "kahone",
+    "name": "Kahone",
+    "level": "commune",
+    "lat": 14.15,
+    "lon": -16.03
+  },
+  {
+    "id": "keur_baka",
+    "name": "Keur Baka",
+    "level": "commune",
+    "lat": 14.05,
+    "lon": -16.2
+  },
+  {
+    "id": "keur_madiabel",
+    "name": "Keur Madiabel",
+    "level": "commune",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "keur_soce",
+    "name": "Keur Socé",
+    "level": "commune",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "latmingue",
+    "name": "Latmingué",
+    "level": "commune",
+    "lat": 14.25,
+    "lon": -16.0
+  },
+  {
+    "id": "ndiaffate",
+    "name": "Ndiaffate",
+    "level": "commune",
+    "lat": 14.18,
+    "lon": -16.1
+  },
+  {
+    "id": "ndiebel",
+    "name": "Ndiebel",
+    "level": "commune",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "ndiedieng",
+    "name": "Ndiedieng",
+    "level": "commune",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "ndoffane",
+    "name": "Ndoffane",
+    "level": "commune",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "ndrame_escale",
+    "name": "Ndramé Escale",
+    "level": "commune",
+    "lat": 13.95,
+    "lon": -15.85
+  },
+  {
+    "id": "ngathie_naoude",
+    "name": "Ngathie Naoudé",
+    "level": "commune",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "sibassor",
+    "name": "Sibassor",
+    "level": "commune",
+    "lat": 14.15,
+    "lon": -16.18
+  },
+  {
+    "id": "taiba_niassene",
+    "name": "Taïba Niassène",
+    "level": "commune",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "thiare",
+    "name": "Thiare",
+    "level": "commune",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "thiomby",
+    "name": "Thiomby",
+    "level": "commune",
+    "lat": 14.1,
+    "lon": -15.95
+  },
+  {
+    "id": "dara_mboss",
+    "name": "Dara Mboss",
+    "level": "commune",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "fass",
+    "name": "Fass",
+    "level": "commune",
+    "lat": 14.35,
+    "lon": -15.88
+  },
+  {
+    "id": "gagnick",
+    "name": "Gagnick",
+    "level": "commune",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "guinguineo",
+    "name": "Guinguinéo",
+    "level": "commune",
+    "lat": 14.27,
+    "lon": -15.95
+  },
+  {
+    "id": "mbadakhoune",
+    "name": "Mbadakhoune",
+    "level": "commune",
+    "lat": 14.2,
+    "lon": -15.8
+  },
+  {
+    "id": "mboss",
+    "name": "Mboss",
+    "level": "commune",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "ndiago",
+    "name": "Ndiago",
+    "level": "commune",
+    "lat": 14.4,
+    "lon": -15.92
+  },
+  {
+    "id": "ngayene",
+    "name": "Ngayene",
+    "level": "commune",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "nguellou",
+    "name": "Nguellou",
+    "level": "commune",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "ourour",
+    "name": "Ourour",
+    "level": "commune",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "panal_wolof",
+    "name": "Panal Wolof",
+    "level": "commune",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "mandongo",
+    "name": "Mandongo",
+    "level": "commune",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "dabaly",
+    "name": "Dabaly",
+    "level": "commune",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "darou_salam",
+    "name": "Darou Salam",
+    "level": "commune",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "kayemor",
+    "name": "Kayemor",
+    "level": "commune",
+    "lat": 13.72,
+    "lon": -15.65
+  },
+  {
+    "id": "keur_maba_diakhou",
+    "name": "Keur Maba Diakhou",
+    "level": "commune",
+    "lat": 13.8,
+    "lon": -15.55
+  },
+  {
+    "id": "khelkom_biram",
+    "name": "Khelkom Biram",
+    "level": "commune",
+    "lat": 14.16,
+    "lon": -16.07
+  },
+  {
+    "id": "medina_sabakh",
+    "name": "Médina Sabakh",
+    "level": "commune",
+    "lat": 13.7,
+    "lon": -15.6
+  },
+  {
+    "id": "nioro_du_rip",
+    "name": "Nioro du Rip",
+    "level": "commune",
+    "lat": 13.75,
+    "lon": -15.78
+  },
+  {
+    "id": "paoskoto",
+    "name": "Paoskoto",
+    "level": "commune",
+    "lat": 13.85,
+    "lon": -15.7
+  },
+  {
+    "id": "porokhane",
+    "name": "Porokhane",
+    "level": "commune",
+    "lat": 13.82,
+    "lon": -15.72
+  },
+  {
+    "id": "wakh_ngouna",
+    "name": "Wack Ngouna",
+    "level": "commune",
+    "lat": 13.65,
+    "lon": -15.9
+  }
+]

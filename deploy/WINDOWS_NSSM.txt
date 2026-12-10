@@ -1,0 +1,19 @@
+Hébergement Windows (NSSM)
+==========================
+
+1. Installer Python 3 et placer le dossier ARD_Kaolack_Climat
+   par ex. C:\ARD\ARD_Kaolack_Climat
+
+2. Télécharger NSSM : https://nssm.cc/download
+
+3. Installer le service (cmd admin) :
+   nssm install ARDClimat "C:\Path\To\python.exe" "C:\ARD\ARD_Kaolack_Climat\server\app.py"
+   nssm set ARDClimat AppDirectory "C:\ARD\ARD_Kaolack_Climat"
+   nssm set ARDClimat AppEnvironmentExtra PORT=8080 HOST=127.0.0.1
+   nssm start ARDClimat
+
+4. Reverse-proxy (IIS / Caddy / nginx) vers http://127.0.0.1:8080
+   pour exposer en HTTPS sur le domaine de la plateforme.
+
+5. Sauvegarde cache (Planificateur de tâches, 2h du matin) :
+   powershell -File C:\ARD\ARD_Kaolack_Climat\deploy\backup-cache.ps1

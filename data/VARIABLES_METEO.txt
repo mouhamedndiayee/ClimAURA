@@ -1,0 +1,28 @@
+Variables météo — base offline Open-Meteo Archive
+================================================
+
+Disponibles après : python scripts/build_offline_apis.py --sources archive --years 30
+
+| Clé JSON        | Libellé FR                              | Unité    | Niveau |
+|-----------------|-----------------------------------------|----------|--------|
+| tmean           | Température moyenne (2 m)               | °C       | 2 m    |
+| tmax            | Température maximale (2 m)              | °C       | 2 m    |
+| tmin            | Température minimale (2 m)              | °C       | 2 m    |
+| wind_mean       | Vitesse moyenne du vent (10 m)          | km/h     | 10 m   |
+| wind_max        | Vitesse maximale du vent (10 m)         | km/h     | 10 m   |
+| wind_min        | Vitesse minimale du vent (10 m)         | km/h     | 10 m   |
+| swrad           | Somme du rayonnement en ondes courtes   | MJ/m²/j  | surface|
+| rh_mean         | Humidité relative moyenne (2 m)         | %        | 2 m    |
+| rh_max          | Humidité relative maximale (2 m)        | %        | 2 m    |
+| rh_min          | Humidité relative minimale (2 m)        | %        | 2 m    |
+| precip          | Précipitations (déjà présent)           | mm/mois  | —      |
+
+IMPORTANT
+- Le vent est standardisé à **10 m** (pas 2 m) dans les réanalyses Open-Meteo / ERA5.
+  Une « vitesse minimale à 2 m » n’existe pas dans l’API Archive ; on stocke wind_min à 10 m.
+- ABC-Map FAO ne fournit pas ces variables (seulement climato T/pluie + extrêmes + carbone).
+- Elles seront dans data/openmeteo/<id>_30y.json → champ "normals" et "annual".
+
+Stockage
+  normals.tmean[12]  … normales mensuelles
+  annual.t / tmax / tmin / wind / rh / swrad  … séries annuelles

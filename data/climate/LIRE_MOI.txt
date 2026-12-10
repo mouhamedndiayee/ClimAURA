@@ -1,0 +1,1 @@
+Fichiers <id>_<model>.json — scripts/build_offline_apis.py

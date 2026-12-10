@@ -1,0 +1,20 @@
+ABC-Map FAO — données normalisées pour ARD Kaolack
+=================================================
+
+Source : exports Baseline ABC-Map (abc-map.fao.org)
+Période typique : 1981–2024/2025
+
+Fichiers :
+  catalogue.json           — liste des territoires + synthèses
+  abcmap_kaolack_all.json  — jeu complet (tous indicateurs)
+  <territoire>.json        — un fichier par région / département / commune
+
+Indicateurs Adaptation :
+  climatogramme, temp_annuelle, precip_annuelle,
+  jours_chaleur, jours_secs, jours_pluie_forte, altitude
+
+Indicateurs Carbone :
+  carbone_stock, carbone_vsc
+
+Ces fichiers sont offline : aucune clé API, aucun quota.
+Ils complètent Open-Meteo / NASA (live) dans le dashboard.
