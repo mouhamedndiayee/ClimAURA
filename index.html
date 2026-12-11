@@ -48,7 +48,7 @@
       </div>
       <div class="filt">
         <label>Période d’analyse</label>
-        <select id="sel-period">
+        <select id="sel-period" onchange="if (typeof loadAll === 'function') loadAll()">
           <option value="10">10 ans</option>
           <option value="20">20 ans</option>
           <option value="30" selected>30 ans</option>
@@ -357,12 +357,11 @@
       <div class="panel" id="p-proj">
         <div class="card">
           <h3>Projections climatiques</h3>
-          <p class="src">Scénarios climatiques · période récente vs futur proche</p>
+          <p class="src">Comparaison explicite · 2011–2020 récent / 2041–2050 futur · données indicatives</p>
           <div class="filt" style="max-width:300px;margin-bottom:10px">
             <label style="font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase">Modèle</label>
             <select id="clim-model" onchange="loadClimateProj()" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--sf2)">
-              <option value="MRI_AGCM3_2_S" selected>EC-Earth3-Veg-LR (recommandé)</option>
-              <option value="MRI_AGCM3_2_S">MRI-AGCM3-2-S (Japon)</option>
+              <option value="MRI_AGCM3_2_S" selected>MRI-AGCM3-2-S (Japon)</option>
               <option value="AWI_CM_1_1_MR">AWI-CM-1-1-MR</option>
               <option value="CMCC_CM2_VHR4">CMCC-CM2-VHR4</option>
             </select>
@@ -385,9 +384,9 @@
 
       <div class="panel" id="p-carbon">
         <div class="kpis" style="margin-bottom:14px">
-          <div class="kpi"><div class="v" id="k-cstock">—</div><div class="l">Stock de carbone (t)</div></div>
-          <div class="kpi"><div class="v" id="k-vscmax">—</div><div class="l">VSC haute (USD/tCO₂e)</div></div>
-          <div class="kpi"><div class="v" id="k-vscmin">—</div><div class="l">VSC basse (USD/tCO₂e)</div></div>
+          <div class="kpi"><div class="v" id="k-cstock">—</div><div class="l">Stock moyen de carbone (t)</div></div>
+          <div class="kpi"><div class="v" id="k-vscmax">—</div><div class="l">VSC haute moyenne (USD/tCO₂e)</div></div>
+          <div class="kpi"><div class="v" id="k-vscmin">—</div><div class="l">VSC basse moyenne (USD/tCO₂e)</div></div>
         </div>
         <div class="g2">
           <div class="card">
