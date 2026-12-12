@@ -16,9 +16,6 @@ mais les données territoriales intégrées couvrent actuellement la région de
 Kaolack : 1 région, 3 départements et 41 communes. Ne pas présenter les écrans
 actuels comme une couverture climatique de tout le Sénégal.
 
-Le nom Climat-X désigne un autre dépôt/prototype. Ne pas confondre ce dépôt
-avec ClimAURA, qui est la base de travail et de publication documentée ici.
-
 Contact de référence
   Mouhamed NDIAYE
   Courriel : mouhamed.ndiayee@gmail.com
