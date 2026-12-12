@@ -19,6 +19,12 @@ actuels comme une couverture climatique de tout le Sénégal.
 Le nom Climat-X désigne un autre dépôt/prototype. Ne pas confondre ce dépôt
 avec ClimAURA, qui est la base de travail et de publication documentée ici.
 
+Contact de référence
+  Mouhamed NDIAYE
+  Courriel : mouhamed.ndiayee@gmail.com
+  À contacter en cas de question sur la maintenance, les données ou le
+  fonctionnement de la plateforme.
+
 2. Architecture
 ---------------
 Application web sans compilation front-end : HTML, CSS et JavaScript natifs.
