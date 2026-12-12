@@ -1,17 +1,297 @@
-ARD Kaolack — Module climatique
-================================
+ARD - Climat Kaolack
+====================
 
-Lancement : LANCER_SERVEUR.bat  →  http://127.0.0.1:8080/
+NOTE DE PASSATION TECHNIQUE
+Version documentée : dépôt ClimAURA, branche main, commit 4823fc2
+Date de rédaction : 12 décembre 2026
 
-Données locales (prioritaires)
-  data/abcmap/     profils territoriaux
-  data/nasa/       rayonnement / ETP (44 points)
-  data/openmeteo/  archive (complété à la demande, sans doublon)
-  data/climate/    projections (idem)
+1. Identité et périmètre
+------------------------
+Nom de la plateforme : ARD - Climat Kaolack.
+Nom technique du dépôt GitHub : mouhamedndiayee/ClimAURA.
+Branche de référence : main.
 
-Le serveur enregistre tout nouvel appel API manquant dans data/… 
-sans écraser un fichier déjà présent.
+Le dépôt contient une plateforme conçue autour d’une sélection territoriale,
+mais les données territoriales intégrées couvrent actuellement la région de
+Kaolack : 1 région, 3 départements et 41 communes. Ne pas présenter les écrans
+actuels comme une couverture climatique de tout le Sénégal.
 
-Navigation publique (sans jargon fournisseur)
-  Profil territorial · Séries & périodes · Extrêmes · Carbone
-  Actualisations : Rayonnement · Prévisions · Projections
+Le nom Climat-X désigne un autre dépôt/prototype. Ne pas confondre ce dépôt
+avec ClimAURA, qui est la base de travail et de publication documentée ici.
+
+2. Architecture
+---------------
+Application web sans compilation front-end : HTML, CSS et JavaScript natifs.
+
+  index.html       structure de l’interface et panneaux
+  css/app.css      mise en page, styles, adaptations écran
+  js/config.js     territoire, coordonnées, identifiants ABC-Map
+  js/abcmap.js     lecture et normalisation des fiches ABC-Map locales
+  js/api.js        appels API, conversions journalières/annuelles
+  js/app.js        état de l’application, filtres, KPI, commentaires
+  js/charts.js     graphiques Chart.js
+  js/map.js        carte Leaflet, filtres et sélection des communes
+  js/offline.js    recherche des packs offline
+  server/app.py    serveur HTTP, fichiers statiques, proxy API, cache
+  data/            données territoriales, packs, géométrie
+
+Le navigateur ne doit pas appeler directement les fournisseurs de données.
+Les requêtes API passent par server/app.py. Celui-ci sert également les
+fichiers du site, gère un cache partagé côté serveur et peut précharger des
+données au premier accès quotidien.
+
+3. Démarrage et déploiement
+---------------------------
+Développement Windows :
+  LANCER_SERVEUR.bat
+ou
+  python run.py
+URL locale habituelle : http://127.0.0.1:8080/
+
+Le lanceur run.py est une commodité locale. En production, lancer le serveur
+persistant server/app.py, pas un serveur de développement éphémère. Le serveur
+lit PORT et HOST dans l’environnement. Si le port 8080 est occupé, choisir un
+autre port, par exemple PORT=8081.
+
+Déploiement déjà préparé :
+  deploy/Dockerfile          image Python 3.12, port 8080
+  deploy/ard-climat.service  service Linux systemd
+  deploy/LINUX_SYSTEMD.txt   exemple Nginx + systemd
+  deploy/WINDOWS_NSSM.txt    service Windows + reverse-proxy
+
+Pour un portail institutionnel, héberger l’application sur un serveur avec
+HTTPS puis intégrer un lien ou une iframe. Un hébergement purement statique
+(par exemple GitHub Pages) ne suffit pas : les routes /api/archive,
+/api/forecast, /api/nasa et /api/climate requièrent le backend Python.
+Conserver server/cache sur un stockage persistant et planifier sa sauvegarde.
+Vérifier /api/health après le déploiement. Les appels sortants vers les API
+Open-Meteo et NASA POWER doivent être autorisés.
+
+4. Données disponibles et provenance
+------------------------------------
+ABC-Map FAO — data/abcmap/
+  Source déclarée par le catalogue : exports ABC-Map, climat ERA5-Land.
+  Périmètre : région de Kaolack, 3 départements, 41 communes.
+  Catalogue : data/abcmap/catalogue.json.
+  Fiches territoriales : un JSON par région, département ou commune.
+  Le dossier contient 46 JSON, dont le catalogue et les fiches territoriales.
+  raw_fixes/ contient des corrections ponctuelles; vérifier leur README ou
+  leur historique avant de les appliquer à d’autres données.
+
+  Indicateurs présents selon la fiche : climatologie mensuelle, température
+  moyenne annuelle, cumul annuel de pluie, jours de chaleur extrême, jours
+  secs, jours de pluie forte, altitude, stock carbone et VSC basse/haute.
+  Dans la fiche régionale vérifiée, température et pluie annuelles couvrent
+  1981–2024 (44 valeurs); les séries d’extrêmes couvrent 1981–2025
+  (45 valeurs); stock carbone et VSC couvrent 1992–2022 (31 valeurs).
+  Les dates peuvent varier entre entités ou indicateurs : lire les années
+  contenues dans chaque série, ne pas déduire une couverture uniforme du seul
+  résumé catalogue.
+
+NASA POWER — data/nasa/
+  44 fichiers JSON locaux sont présents. Paramètres demandés par l’application :
+  ALLSKY_SFC_SW_DWN (rayonnement), EVPTRNS (évapotranspiration), T2M et
+  PRECTOTCORR. L’écran utilise principalement rayonnement et ETP.
+  Ces fichiers décrivent une climatologie mensuelle, pas une série annuelle
+  qui serait recalculée par le sélecteur 10/20/30/40/50 ans.
+
+Open-Meteo Archive — data/openmeteo/
+  Un pack local régional de 20 ans est présent. La partie serveur peut aussi
+  demander des archives pour d’autres points/horizons, les mettre en cache,
+  puis écrire un pack normalisé. Les fenêtres sont calculées par rapport à la
+  date du serveur moins dix jours; le pack pré-calculé a donc ses propres dates
+  fixes et ne doit pas être pris pour la dernière période disponible.
+
+Open-Meteo Climate — data/climate/
+  Packs locaux présents : région/MRI-AGCM3-2-S pour 2011–2020 et région/
+  CMCC-CM2-VHR4 pour 1950–1979. Ils ne constituent pas une série complète
+  jusqu’en 2100. Le serveur n’utilise un pack que si ses dates correspondent
+  exactement aux dates demandées; sinon il interroge le fournisseur.
+
+Géographie — data/geo/communes_climat.geojson
+  Géométries communales consommées par Leaflet. Les propriétés utilisées pour
+  la choroplèthe doivent rester cohérentes avec les clés de data/points.json,
+  js/config.js et les identifiants ABC-Map.
+
+5. Traitements et assemblage des sources
+----------------------------------------
+Sélection territoriale
+  js/config.js relie nom, niveau administratif, coordonnées et identifiant
+  ABC-Map. js/abcmap.js résout cet identifiant et charge la fiche JSON locale.
+  La même sélection fournit latitude/longitude aux appels NASA, Open-Meteo et
+  Climate. Le clic sur une commune de la carte synchronise le territoire avec
+  le profil lorsque l’identifiant est reconnu.
+
+Séries ABC-Map
+  toAnnual() assemble température et pluie par année et trie les années.
+  toExtremes() lit les séries annuelles chaleur, sécheresse et pluie forte.
+  Les KPI annuels sont calculés sur la fenêtre sélectionnée; les tableaux et
+  graphiques annuels utilisent les mêmes lignes filtrées.
+
+Période d’analyse
+  Les choix 10, 20, 30, 40 et 50 ans prennent les dernières années réellement
+  présentes dans la série annuelle de l’entité. Pour la région, la série
+  1981–2024 donne : 10 ans = 2015–2024; 20 = 2005–2024; 30 = 1995–2024;
+  40 = 1985–2024; 50 demandé = 44 ans réellement disponibles, 1981–2024.
+  Les indicateurs d’extrêmes sont filtrés sur les mêmes bornes, lorsqu’ils
+  existent pour ces années.
+
+  Limite méthodologique importante : la fiche ABC-Map ne fournit pas une série
+  complète de normales mensuelles pour chaque fenêtre historique. Pour que les
+  graphiques mensuels reflètent le niveau annuel de l’horizon, le code applique
+  un décalage uniforme aux températures mensuelles et un facteur multiplicatif
+  uniforme aux pluies mensuelles. Les jours pluvieux sont ensuite estimés par
+  environ 1 jour pour 9 mm. Ce sont des ajustements de représentation, pas des
+  normales mensuelles recalculées depuis les observations annuelles. Les
+  afficher comme estimation et remplacer ce procédé si des données mensuelles
+  annuelles fiables deviennent disponibles.
+
+  Autre approximation dans toNormals() : faute de Tmin/Tmax mensuelles dans la
+  fiche, elles sont reconstruites autour de Tmean avec des offsets fixes
+  (-3,5 °C et +5,5 °C). Ne pas les citer comme observations directes.
+
+Carbone
+  renderCarbon() filtre carbone_stock et carbone_vsc par les années retenues.
+  Les KPI sont des moyennes sur les entrées disponibles dans la fenêtre; les
+  courbes gardent les valeurs annuelles. Les séries régionales présentes
+  couvrent 1992–2022; une sélection 2023–2024 n’a donc pas de valeurs carbone.
+  Une hausse ou baisse de stock ne démontre ni sa cause ni une émission nette.
+  La VSC est une valorisation économique distincte du stock physique.
+
+NASA POWER
+  parseNasaClimatology() lit les 12 mois. Le rayonnement annuel affiché est la
+  moyenne des valeurs mensuelles journalières. L’ETP annuelle est estimée en
+  multipliant le taux journalier de chaque mois par le nombre de jours du mois,
+  puis en additionnant. Cette climatologie reste indépendante du sélecteur de
+  période ABC-Map.
+
+Archive quotidienne
+  annualFromDaily() calcule la moyenne annuelle de température et somme les
+  précipitations journalières pour obtenir le cumul annuel. monthlyNormals()
+  calcule les moyennes mensuelles de température, les cumuls mensuels moyens
+  par nombre d’années et les jours avec pluie >= 1 mm.
+
+6. Courbe d’évolution et statut des simulations
+------------------------------------------------
+Dans la version publiée au commit 4823fc2, la vue d’évolution demande les
+données climatiques 1950–2050 par tranches de 30 ans pour limiter la taille
+des réponses. La source testée refuse les grandes plages au-delà de 2050
+(HTTP 400 « Invalid date »); cette application ne doit donc pas extrapoler
+artificiellement jusqu’à 2100.
+
+  Courbe bleue : série annuelle ABC-Map/ERA5-Land, référence historique
+  1981–2024. Il s’agit d’une réanalyse/grille climatique; en l’absence de
+  métadonnées de stations, ne pas la présenter comme un relevé de station
+  météorologique.
+  Courbe grise : simulation historique du modèle demandé jusqu’à 2024.
+  Courbe rouge : simulation modèle à partir de 2024 jusqu’à 2050.
+  Les séries réelles et simulées se chevauchent sur la période historique pour
+  permettre une comparaison; elles ne sont pas fusionnées en une seule mesure.
+
+  Cette vue est locale au point/coordonnée territoriale sélectionné, pas une
+  évolution de la température moyenne du globe. Elle montre un seul modèle à
+  la fois; aucun jeu de scénarios SSP multiples ni intervalle multi-modèles
+  n’est actuellement présenté. Les noms courts des modèles sont des repères
+  éditoriaux, pas un classement démontré de leur précision locale.
+
+7. Combinaisons et couplages
+---------------------------
+  - Le filtre territoire sélectionne une fiche ABC-Map et un point de calcul.
+  - La fiche ABC-Map alimente le profil, les KPI, les séries historiques,
+    les extrêmes, le carbone et les comparaisons de référence.
+  - Les coordonnées alimentent en parallèle NASA POWER (climatologie),
+    Open-Meteo Archive (historique récent), Open-Meteo Forecast (prévision)
+    et Open-Meteo Climate (simulation de modèle).
+  - La courbe d’évolution associe les années ABC-Map historiques aux années
+    simulées par modèle sur un axe annuel commun; les sources et couleurs
+    restent distinctes.
+  - La carte utilise le GeoJSON communal et ses indicateurs pour calculer des
+    classes locales. Ses valeurs doivent être distinguées des séries de point
+    servies par les API.
+
+8. Problèmes rencontrés, solutions et limites restantes
+-------------------------------------------------------
+Période qui ne changeait que le bandeau
+  Problème : le menu 10/20/30/40/50 ans n’était pas appliqué aux séries.
+  Solution intégrée : filtrer les séries annuelles et extrêmes; recalculer les
+  KPI annuels. Les graphiques annuels et le tableau suivent maintenant ces
+  filtres. Les mensuels restent une adaptation proportionnelle/offset décrite
+  plus haut, faute d’archives mensuelles annuelles dans ABC-Map.
+
+Projections identiques entre passé et futur
+  Problème : un pack MRI 2011–2020 pouvait être renvoyé pour une requête future
+  2041–2050, car le serveur ne vérifiait que l’identifiant du modèle.
+  Solution intégrée : le proxy exige maintenant que start et end du pack
+  correspondent exactement à la requête; sinon il essaie le cache de requête
+  ou le fournisseur distant.
+  Vérification à refaire : le proxy essaie plusieurs modèles en repli si le
+  modèle demandé échoue. Le client doit idéalement afficher le modèle réellement
+  retourné, pas uniquement celui qui a été sélectionné.
+
+Demande 1950–2099/2100 refusée
+  Problème : la requête longue renvoyait HTTP 400. Les tranches ont montré que
+  les données testées pour cette configuration s’arrêtent à 2050.
+  Solution intégrée : requêtes par tranches et affichage honnête 1950–2050.
+  Pour aller à 2100, obtenir un jeu CMIP6/SSP documenté (modèle, scénario,
+  période de référence, biais, unités et incertitude); ne pas prolonger la
+  dernière valeur ni extrapoler une pente linéaire.
+
+Libellés de modèles
+  Un libellé de modèle ne doit pas être confondu avec une garantie de qualité.
+  Les noms courts améliorent la lecture; conserver l’identifiant technique et
+  la provenance dans le texte de détail.
+
+Graphiques Chart.js réutilisés
+  Détruire l’instance existante avant de reconstruire un graphique sur le même
+  canvas (CH.destroyAll/CH.destroyOne), sinon Chart.js signale une instance déjà
+  attachée ou garde des données précédentes.
+
+Appels API et quotas
+  Le backend met en cache archive, forecast, climate et NASA avec TTL distincts.
+  Les erreurs 429 sont réessayées ou affichées; le script de pré-calcul supporte
+  --resume pour ne pas refaire les packs déjà présents. Éviter les rafales
+  d’appels de toutes les communes; faire les pré-calculs hors heures de pointe.
+
+Limites de la couverture
+  Les données locales ne couvrent que Kaolack. Les coordonnées représentatives
+  d’un territoire ne remplacent pas une moyenne surfacique ou un downscaling
+  communal. Une extension nationale exige données, géométries, identifiants,
+  contrôle qualité et provenance pour chaque territoire.
+
+9. Scripts et commandes utiles
+------------------------------
+  LANCER_SERVEUR.bat                 démarrage Windows courant
+  python run.py                      lanceur de confort
+  python server/app.py               serveur directement
+  python scripts/precompute.py       précalcul de cache archive/NASA
+  python scripts/build_offline_apis.py --sources archive --years 20
+  python scripts/build_offline_apis.py --sources nasa
+  python scripts/build_offline_apis.py --resume
+
+Le cache runtime est dans server/cache/ et est ignoré par Git. Les packs
+versionnables résident dans data/openmeteo, data/nasa et data/climate.
+
+10. État de développement et prochaines étapes
+-----------------------------------------------
+La copie principale suit ClimAURA/main. Le nom produit demandé dans les notes
+est « ARD - Climat Kaolack »; l’interface HTML conserve encore certains anciens
+libellés « Dashboard climatique — Région de Kaolack | ARD ».
+
+Une copie de développement séparée a été utilisée pour des retouches de
+commentaires, légendes et présentation. Avant de reprendre ou publier ces
+retouches, comparer cette copie à ClimAURA/main et intégrer uniquement les
+changements voulus; ne pas supposer qu’une modification locale a été poussée.
+
+Priorités recommandées :
+  1. Synchroniser les commentaires et les légendes de la copie de développement
+     avec la branche principale, après revue.
+  2. Obtenir une source CMIP6 multi-scénarios jusqu’en 2100 et valider sa
+     licence, ses coordonnées, son calendrier et ses unités.
+  3. Corriger/rapporter le modèle réellement servi par le proxy en cas de
+     fallback.
+  4. Remplacer les approximations Tmin/Tmax/jours de pluie par des séries
+     documentées lorsque disponibles.
+  5. Formaliser les tests de cohérence des périodes et les métadonnées source.
+
+Pour toute nouvelle variable, documenter d’abord : source, période, résolution,
+unité, conversion, territoire auquel elle s’applique et limites d’interprétation.
