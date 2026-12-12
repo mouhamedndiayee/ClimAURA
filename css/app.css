@@ -479,3 +479,11 @@ body {
 .profile-accordion-body { padding: 10px 12px 12px; }
 .profile-accordion-body .panel { display: block; }
 .profile-accordion-body .card:last-child { margin-bottom: 0; }
+
+.narr,
+.note {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  line-height: 1.6;
+}

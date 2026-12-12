@@ -386,8 +386,9 @@ def proxy_climate(qs: dict):
     for model in models:
         if pt:
             pack = pack_read(pack_path_climate(pt, model))
-            if pack and (pack.get("raw") or pack.get("hist") or pack.get("daily")):
-                # préférer payload API brut
+            pack_matches_request = pack and str(pack.get("start", "")) == str(start) and str(pack.get("end", "")) == str(end)
+            if pack_matches_request and (pack.get("raw") or pack.get("hist") or pack.get("daily")):
+                # préférer payload API brut uniquement pour la période demandée
                 if pack.get("raw"):
                     return pack["raw"], True
                 return pack, True

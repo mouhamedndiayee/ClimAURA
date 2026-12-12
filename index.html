@@ -356,16 +356,17 @@
 
       <div class="panel" id="p-proj">
         <div class="card">
-          <h3>Projections climatiques</h3>
-          <p class="src">Comparaison explicite · 2011–2020 récent / 2041–2050 futur · données indicatives</p>
+          <h3>Évolution climatique globale</h3>
+          <p class="src">Modèle climatique · moyennes annuelles locales · 1950–2050 disponible · 2100 non disponible dans cette source</p>
           <div class="filt" style="max-width:300px;margin-bottom:10px">
             <label style="font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase">Modèle</label>
             <select id="clim-model" onchange="loadClimateProj()" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--sf2)">
-              <option value="MRI_AGCM3_2_S" selected>MRI-AGCM3-2-S (Japon)</option>
-              <option value="AWI_CM_1_1_MR">AWI-CM-1-1-MR</option>
-              <option value="CMCC_CM2_VHR4">CMCC-CM2-VHR4</option>
+              <option value="MRI_AGCM3_2_S" selected>Modèle atmosphérique fin (MRI-AGCM3-2-S)</option>
+              <option value="AWI_CM_1_1_MR">Modèle couplé océan-climat (AWI-CM-1-1-MR)</option>
+              <option value="CMCC_CM2_VHR4">Modèle haute résolution locale (CMCC-CM2-VHR4)</option>
             </select>
           </div>
+          <p class="note">Les intitulés courts sont des repères de lecture. Ils ne garantissent pas à eux seuls une meilleure précision pour Kaolack; interprétez les courbes avec la documentation du modèle et ses incertitudes.</p>
           <div class="g2">
             <div class="chart"><canvas id="c-proj-t"></canvas></div>
             <div class="chart"><canvas id="c-proj-p"></canvas></div>

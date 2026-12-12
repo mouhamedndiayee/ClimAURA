@@ -10,6 +10,33 @@
 
   function $(id) { return document.getElementById(id); }
 
+  function daysPerYear(value) {
+    return value + (Number(value) === 1 ? ' jour/an' : ' jours/an');
+  }
+
+  function mergeCommentParagraphs() {
+    document.querySelectorAll('.narr, .note').forEach(function (block) {
+      var paragraphs = Array.prototype.slice.call(block.querySelectorAll('p'));
+      if (!paragraphs.length) return;
+
+      var content = document.createDocumentFragment();
+      paragraphs.forEach(function (paragraph, index) {
+        if (index) content.appendChild(document.createTextNode(' '));
+        while (paragraph.firstChild) content.appendChild(paragraph.firstChild);
+      });
+
+      if (block.tagName === 'P') {
+        block.innerHTML = '';
+        block.appendChild(content);
+      } else {
+        var merged = document.createElement('p');
+        merged.appendChild(content);
+        block.innerHTML = '';
+        block.appendChild(merged);
+      }
+    });
+  }
+
   function setStatus(text, cls) {
     var el = $('api-status');
     if (!el) return;
@@ -268,7 +295,7 @@
     var nYears = y1 - y0 + 1;
     var parts = [];
 
-    parts.push('<p>Pour <strong>' + pt.name + '</strong>, la synthèse couvre les <strong>' + nYears + ' années</strong> de ' + y0 + ' à ' + y1 + '. Pendant cette fenêtre, la température moyenne annuelle atteint <strong>' + tAnn + ' °C</strong>, tandis que les précipitations moyennes s’élèvent à <strong>' + pAnn + ' mm/an</strong>.</p>');
+    parts.push('<p>Pour <strong>' + pt.name + '</strong>, la synthèse couvre les <strong>' + nYears + ' années</strong> de ' + y0 + ' à ' + y1 + '. Sur cette fenêtre, la température moyenne annuelle atteint <strong>' + tAnn + ' °C</strong>, tandis que les précipitations s’établissent en moyenne à <strong>' + pAnn + ' mm/an</strong>; ces deux repères décrivent respectivement le niveau thermique et le régime pluviométrique du territoire.</p>');
 
     if (tValues.length > 2) {
       var tThird = Math.max(1, Math.floor(tValues.length / 3));
@@ -276,9 +303,9 @@
       var tEnd = API.avg(tValues.slice(-tThird));
       var tDelta = tEnd - tStart;
       if (Math.abs(tDelta) >= 0.3) {
-        parts.push('<p>La comparaison du début et de la fin de la période montre une variation d’environ <strong>' + (tDelta > 0 ? '+' : '') + API.r1(tDelta) + ' °C</strong>. Cette évolution suggère ' + (tDelta > 0 ? 'une tendance au réchauffement sur l’horizon sélectionné' : 'une légère détente thermique') + ', sans constituer à elle seule une preuve statistique.</p>');
+        parts.push('<p>Dans le temps, la comparaison des premiers et derniers tiers de la série fait apparaître une variation thermique d’environ <strong>' + (tDelta > 0 ? '+' : '') + API.r1(tDelta) + ' °C</strong>. Elle suggère ' + (tDelta > 0 ? 'un réchauffement' : 'une légère baisse') + ' sur l’horizon sélectionné; toutefois, cette comparaison descriptive ne constitue pas un test statistique et ne démontre pas à elle seule une tendance robuste.</p>');
       } else {
-        parts.push('<p>La température reste globalement stable sur cette fenêtre, puisque l’écart entre les premiers et les derniers tiers reste inférieur à 0,3 °C ; les fluctuations interannuelles continuent toutefois d’exister.</p>');
+        parts.push('<p>Dans ce cas, la température apparaît globalement stable sur cette fenêtre, car l’écart entre les premiers et les derniers tiers reste inférieur à 0,3 °C; cela n’exclut cependant pas des fluctuations importantes d’une année à l’autre.</p>');
       }
     }
 
@@ -288,20 +315,20 @@
       var pEnd = API.avg(pValues.slice(-pThird));
       var pDelta = pEnd - pStart;
       if (Math.abs(pDelta) >= 30) {
-        parts.push('<p>Du côté des pluies, le cumul moyen passe d’environ ' + API.r0(pStart) + ' mm au début de la période à ' + API.r0(pEnd) + ' mm à la fin. Par conséquent, les cumuls semblent ' + (pDelta > 0 ? 'globalement plus favorables en fin de période' : 'globalement plus faibles en fin de période') + ', malgré une forte variabilité saisonnière.</p>');
+        parts.push('<p>Pour sa part, la pluviométrie moyenne passe d’environ <strong>' + API.r0(pStart) + ' mm</strong> au début de la période à <strong>' + API.r0(pEnd) + ' mm</strong> à la fin. Cette différence va dans le sens de cumuls ' + (pDelta > 0 ? 'plus élevés' : 'plus faibles') + ' en fin de fenêtre; néanmoins, la variabilité interannuelle reste forte et interdit de résumer le régime des pluies à cette seule comparaison.</p>');
       } else {
-        parts.push('<p>Côté pluviométrie, les cumuls restent variables d’une année à l’autre : sur cette fenêtre, aucun changement durable ne se dégage nettement malgré les écarts observés entre les années les plus sèches et les plus humides.</p>');
+        parts.push('<p>En revanche, la comparaison des cumuls pluviométriques ne met pas en évidence d’écart durable important entre le début et la fin de la fenêtre. Les pluies demeurent toutefois très variables d’une année à l’autre, comme le montrent les années les plus sèches et les plus humides.</p>');
       }
     }
 
-    parts.push('<p>Le régime mensuel présente un maximum autour d’<strong>' + CFG.MONTHS_LONG[pMaxI] + '</strong> avec <strong>' + pMax + ' mm</strong>, tandis que les mois les plus secs restent concentrés sur ' + (dry.length ? dry.join(', ') : 'une courte période annuelle') + '. Cette concentration explique à la fois le calendrier agricole, les besoins en eau et le risque hydrique local.</p>');
+    parts.push('<p>À l’échelle de l’année, le maximum mensuel survient en <strong>' + CFG.MONTHS_LONG[pMaxI] + '</strong> avec <strong>' + pMax + ' mm</strong>, alors que les mois les plus secs se concentrent en ' + (dry.length ? dry.join(', ') : 'une courte période') + '. Cette saisonnalité structure le calendrier agricole et les besoins en eau; elle implique aussi une vigilance accrue face au ruissellement pendant les pluies les plus intenses.</p>');
 
     if (extremes) {
-      parts.push('<p>Pour l’adaptation, les moyennes de la période indiquent environ <strong>' + extremes.heatDays + ' jours/an</strong> de chaleur extrême, <strong>' + extremes.dryDays + ' jours/an</strong> secs et <strong>' + extremes.extremePrecipDays + ' jours/an</strong> de pluie forte. Ainsi, les priorités doivent porter conjointement sur la santé au travail, la disponibilité en eau et le drainage.</p>');
+      parts.push('<p>Ces moyennes d’extrêmes complètent le profil : elles indiquent environ <strong>' + daysPerYear(extremes.heatDays) + '</strong> de chaleur extrême, <strong>' + daysPerYear(extremes.dryDays) + '</strong> secs et <strong>' + daysPerYear(extremes.extremePrecipDays) + '</strong> de pluie forte. Par conséquent, l’adaptation doit traiter ensemble les risques liés à la chaleur, la disponibilité en eau et le drainage, plutôt que de s’appuyer sur la seule moyenne annuelle.</p>');
     }
 
-    parts.push('<p>Les températures mensuelles évoluent entre environ <strong>' + API.r1(tMinY) + ' °C</strong> et <strong>' + tmaxM + ' °C</strong>, soit une amplitude mensuelle moyenne de <strong>' + amp + ' °C</strong>. En conséquence, la planification doit tenir compte de la chaleur quasi permanente autant que du déficit hydrique saisonnier.</p>');
-    parts.push('<p>Enfin, ces indicateurs restent des moyennes descriptives : une année isolée peut être nettement plus sèche, plus chaude ou plus humide. Il convient donc de croiser cette lecture avec les observations locales et les alertes à court terme.</p>');
+    parts.push('<p>Sur le plan thermique, les moyennes mensuelles varient d’environ <strong>' + API.r1(tMinY) + ' °C</strong> à <strong>' + tmaxM + ' °C</strong>, soit une amplitude de <strong>' + amp + ' °C</strong>. Ainsi, la planification doit tenir compte à la fois de la chaleur persistante et du déficit hydrique saisonnier.</p>');
+    parts.push('<p>En définitive, ces résultats décrivent des moyennes et des tendances sur la période choisie, non le déroulement d’une année particulière. Il faut donc les confronter aux observations locales et aux alertes à court terme avant d’en tirer une décision opérationnelle.</p>');
 
     return parts.join('');
   }
@@ -347,26 +374,26 @@
       ', la température moyenne annuelle à <strong>' + pt.name + '</strong> s’établit autour de <strong>' +
       tMean + ' °C</strong>, avec un minimum de ' + tMin + ' °C (' + ann.labels[iTMin] +
       ') et un maximum de ' + tMax + ' °C (' + ann.labels[iTMax] + ').</p>');
-    parts.push('<p>Le cumul pluviométrique annuel moyen est de <strong>' + pMean +
+    parts.push('<p>Dans le même temps, le cumul pluviométrique annuel moyen atteint <strong>' + pMean +
       ' mm</strong>. L’année la plus sèche enregistre environ ' + pMin + ' mm (' + ann.labels[iPMin] +
-      '), contre ' + pMax + ' mm pour l’année la plus arrosée (' + ann.labels[iPMax] + ').</p>');
+      '), tandis que l’année la plus arrosée en totalise ' + pMax + ' mm (' + ann.labels[iPMax] + '). Ces extrêmes montrent pourquoi la moyenne doit être lue avec la variabilité interannuelle.</p>');
     if (Math.abs(tTrend) >= 0.3) {
-      parts.push('<p>La comparaison du premier et du dernier tiers de la série indique une variation de température d’environ <strong>' +
+      parts.push('<p>Pour examiner l’évolution temporelle, la comparaison du premier et du dernier tiers de la série indique une variation de température d’environ <strong>' +
         (tTrend > 0 ? '+' : '') + API.r1(tTrend) + ' °C</strong> : ' +
         (tTrend > 0 ? 'une tendance au réchauffement' : 'une légère baisse') +
         ' sur la fenêtre analysée (lecture indicative, non un test statistique formel).</p>');
     } else {
-      parts.push('<p>La température moyenne annuelle reste relativement stable sur la période (écart de tendance inférieur à 0,3 °C entre le début et la fin de série).</p>');
+      parts.push('<p>À l’inverse, la température moyenne annuelle apparaît relativement stable selon ce même indicateur, l’écart entre le début et la fin de série restant inférieur à 0,3 °C.</p>');
     }
     if (Math.abs(pTrend) >= 30) {
-      parts.push('<p>Côté pluie, l’écart de tendance entre le début et la fin de série est d’environ <strong>' +
+      parts.push('<p>En ce qui concerne les précipitations, l’écart entre le début et la fin de série atteint environ <strong>' +
         (pTrend > 0 ? '+' : '') + API.r0(pTrend) + ' mm</strong> : les cumuls annuels ' +
         (pTrend > 0 ? 'paraissent globalement plus élevés' : 'paraissent globalement plus faibles') +
         ' en fin de période, avec une forte variabilité interannuelle typique du Sahel.</p>');
     } else {
-      parts.push('<p>Les précipitations annuelles restent très variables d’une année à l’autre, sans tendance nette et durable sur cette fenêtre seule.</p>');
+      parts.push('<p>En revanche, cette comparaison ne fait pas ressortir de tendance pluviométrique durable; les précipitations demeurent néanmoins très variables d’une année à l’autre.</p>');
     }
-    parts.push('<p>Pour la planification territoriale, il faut retenir à la fois la <em>normale</em> (moyenne) et les <em>extrêmes annuels</em> : une année sèche type ' +
+    parts.push('<p>Ainsi, pour la planification territoriale, il faut considérer ensemble la <em>normale</em> (moyenne) et les <em>extrêmes annuels</em> : une année sèche comme ' +
       ann.labels[iPMin] + ' ou une année très humide type ' + ann.labels[iPMax] +
       ' conditionnent différemment l’agriculture, l’élevage et le risque d’inondation.</p>');
     return parts.join('');
@@ -384,13 +411,13 @@
       if ((p.precip[i] || 0) >= 80) wet.push(CFG.MONTHS_LONG[i]);
       if ((p.precip[i] || 0) < 15) dry.push(CFG.MONTHS_LONG[i]);
     }
-    return '<p>À <strong>' + pt.name + '</strong>, le climatogramme montre une saison des pluies centrée sur <strong>' +
+    return '<p>À <strong>' + pt.name + '</strong>, le climatogramme situe le maximum pluviométrique en <strong>' +
       CFG.MONTHS_LONG[pMaxI] + '</strong> (~' + pMax + ' mm) et un minimum en <strong>' +
       CFG.MONTHS_LONG[pMinI] + '</strong> (~' + pMin + ' mm). Le cumul annuel moyen est de ' + pAnn +
-      ' mm pour une température moyenne de ' + tAnn + ' °C.</p>' +
-      (wet.length ? '<p>Mois les plus arrosés : ' + wet.join(', ') + '.</p>' : '') +
-      (dry.length ? '<p>Mois secs (&lt; 15 mm) : ' + dry.join(', ') + ' — période critique pour l’eau et les cultures irriguées.</p>' : '') +
-      '<p>Ces normales mensuelles guident le calendrier cultural, l’entretien des ouvrages et la prévention des inondations localisées.</p>';
+      ' mm, tandis que la température moyenne atteint ' + tAnn + ' °C.' +
+      (wet.length ? ' Ainsi, les mois les plus arrosés sont ' + wet.join(', ') + '.' : '') +
+      (dry.length ? ' À l’inverse, les mois secs (&lt; 15 mm) sont ' + dry.join(', ') + ', ce qui concentre les besoins en eau hors saison des pluies.' : '') +
+      ' Ces normales aident donc à situer le calendrier cultural et l’entretien des ouvrages; elles décrivent un régime moyen et non le risque d’un épisode particulier.</p>';
   }
 
   function buildTempAnalysis(pt, p) {
@@ -398,11 +425,10 @@
     var tminM = Math.min.apply(null, p.tmin.filter(function (x) { return x != null; }));
     var iMax = p.tmax.indexOf(tmaxM);
     var iMin = p.tmin.indexOf(tminM);
-    return '<p>Les maxima moyens culminent vers <strong>' + tmaxM + ' °C</strong> en ' +
+    return '<p>Sur le plan thermique, les maxima moyens culminent vers <strong>' + tmaxM + ' °C</strong> en ' +
       CFG.MONTHS_LONG[iMax] + ', tandis que les minima moyens les plus bas approchent <strong>' +
-      tminM + ' °C</strong> en ' + CFG.MONTHS_LONG[iMin] + '.</p>' +
-      '<p>L’amplitude thermique mensuelle reste modérée, mais la chaleur est quasi permanente : ' +
-      'les pics de T° max concernent surtout la santé, le travail de plein air et le stress du bétail.</p>';
+      tminM + ' °C</strong> en ' + CFG.MONTHS_LONG[iMin] + '. L’écart entre ces deux extrêmes mensuels est donc d’environ ' + API.r1(tmaxM - tminM) + ' °C.' +
+      ' Comme les températures restent élevées sur une grande partie de l’année, les périodes de maximum appellent une vigilance particulière pour la santé, le travail extérieur et le bétail.</p>';
   }
 
   function buildPrecAnalysis(pt, p) {
@@ -412,12 +438,9 @@
     var pMaxI = p.precip.indexOf(pMax);
     var rMax = Math.max.apply(null, p.rainy.filter(function (x) { return x != null; }));
     var rMaxI = p.rainy.indexOf(rMax);
-    return '<p>Environ <strong>' + rAnn + ' jours/an</strong> enregistrent au moins 1 mm de pluie, ' +
-      'pour un cumul moyen de <strong>' + pAnn + ' mm</strong>.</p>' +
-      '<p>Le mois le plus arrosé (' + CFG.MONTHS_LONG[pMaxI] + ', ~' + pMax +
-      ' mm) concentre aussi souvent le plus grand nombre de jours pluvieux (~' + rMax +
-      ' j en ' + CFG.MONTHS_LONG[rMaxI] + ').</p>' +
-      '<p>La concentration des pluies sur peu de mois explique à la fois le potentiel agricole de l’hivernage et le risque de débordements lors d’épisodes intenses.</p>';
+    return '<p>Sur la période retenue, environ <strong>' + rAnn + ' jours/an</strong> enregistrent au moins 1 mm de pluie, pour un cumul moyen de <strong>' + pAnn + ' mm/an</strong>.' +
+      ' Cette pluie est concentrée : le maximum survient en ' + CFG.MONTHS_LONG[pMaxI] + ' (~' + pMax + ' mm), tandis que le plus grand nombre de jours pluvieux est estimé en ' + CFG.MONTHS_LONG[rMaxI] + ' (~' + rMax + ' jours).' +
+      ' Par conséquent, la saison humide soutient les cultures pluviales, mais la concentration des cumuls justifie aussi l’entretien du drainage et la surveillance des zones exposées.</p>';
   }
 
 
@@ -468,11 +491,10 @@
       if ($('adapt-narr')) {
         $('adapt-narr').innerHTML =
           '<p>Sur <strong>' + extremes.nYears + ' années</strong> de série, le territoire enregistre en moyenne ' +
-          '<strong>' + extremes.heatDays + '</strong> jours/an avec T° max ≥ 40 °C, ' +
-          '<strong>' + extremes.dryDays + '</strong> jours secs (&lt; 1 mm), et ' +
-          '<strong>' + extremes.extremePrecipDays + '</strong> jours de pluie forte (≥ 20 mm).</p>' +
-          '<p>Ces indicateurs aident à prioriser l’adaptation : stress thermique, disponibilité en eau, et risque d’inondation localisée pendant l’hivernage.</p>' +
-          '';
+          '<strong>' + daysPerYear(extremes.heatDays) + '</strong> avec T° max ≥ 40 °C, ' +
+          '<strong>' + daysPerYear(extremes.dryDays) + '</strong> secs (&lt; 1 mm), et ' +
+          '<strong>' + daysPerYear(extremes.extremePrecipDays) + '</strong> de pluie forte (≥ 20 mm). ' +
+          'Ces résultats conduisent à distinguer trois enjeux complémentaires : limiter l’exposition à la chaleur, sécuriser l’eau pendant les séquences sèches et réduire le ruissellement lors des pluies intenses.</p>';
       }
       if ($('adapt-list')) {
         $('adapt-list').innerHTML =
@@ -509,6 +531,7 @@
       '<p><strong>Note de période :</strong> ces normales mensuelles proviennent de la climatologie mensuelle de la fiche territoriale. La fenêtre sélectionnée agit sur les moyennes annuelles, les séries annuelles et les indicateurs d’extrêmes ci-dessus.</p>' +
       buildMonthlyClimAnalysis(pt, p, period);
 
+    mergeCommentParagraphs();
   }
 
 
@@ -724,13 +747,13 @@
           var d = b - a;
           var y0 = stockSeries[0].year, y1 = stockSeries[stockSeries.length - 1].year;
           if (d > 0) {
-            deltaTxt = '<p>Entre ' + y0 + ' et ' + y1 + ', le stock a <strong>augmenté</strong> d’environ <strong>' +
-              Math.round(d).toLocaleString('fr-FR') + ' t</strong> : cela correspond à une séquestration nette de carbone sur la période (végétation, sols, biomasse).</p>';
+            deltaTxt = ' Entre ' + y0 + ' et ' + y1 + ', la série montre une hausse d’environ <strong>' +
+              Math.round(d).toLocaleString('fr-FR') + ' t</strong>. Cette variation décrit l’évolution du stock; à elle seule, elle ne permet pas d’en identifier la cause.';
           } else if (d < 0) {
-            deltaTxt = '<p>Entre ' + y0 + ' et ' + y1 + ', le stock a <strong>diminué</strong> d’environ <strong>' +
-              Math.round(Math.abs(d)).toLocaleString('fr-FR') + ' t</strong> : une partie du carbone a été relâchée (pression sur les terres, dégradation).</p>';
+            deltaTxt = ' Entre ' + y0 + ' et ' + y1 + ', la série montre une baisse d’environ <strong>' +
+              Math.round(Math.abs(d)).toLocaleString('fr-FR') + ' t</strong>. Cette diminution du stock ne quantifie pas directement les émissions et ne permet pas, sans données complémentaires, d’en attribuer la cause.';
           } else {
-            deltaTxt = '<p>Sur la période disponible, le stock reste globalement stable.</p>';
+            deltaTxt = ' Ainsi, le stock demeure globalement stable entre les deux années observées.';
           }
         }
       }
@@ -740,12 +763,11 @@
       var nCarbonYears = carb.stockSeries.length;
       $('carbon-narr').innerHTML =
         '<p>Sur <strong>' + (pt.name || 'ce territoire') + '</strong>, la période d’analyse sélectionnée couvre <strong>' + periodText.replace(' de ', '') + '</strong>. ' +
-        'Le stock de carbone en fin de fenêtre est d’environ <strong>' + stockTxt + '</strong>, contre une moyenne de <strong>' + (nCarbonYears ? Math.round(stockMean).toLocaleString('fr-FR') : '—') + ' tonnes</strong> sur les ' + nCarbonYears + ' années disponibles.</p>' +
+        'Le stock en fin de fenêtre est d’environ <strong>' + stockTxt + '</strong>, contre une moyenne de <strong>' + (nCarbonYears ? Math.round(stockMean).toLocaleString('fr-FR') : '—') + ' tonnes</strong> sur les ' + nCarbonYears + ' années disponibles.' +
         deltaTxt +
-        '<p>Sur cette même fenêtre, la <strong>valeur sociale moyenne du carbone</strong> se situe entre <strong>' + (carb.vscSeries.length ? API.r1(vscMinMean) : vMin) + '</strong> et <strong>' + (carb.vscSeries.length ? API.r1(vscMaxMean) : vMax) + ' USD par tonne de CO₂</strong> (fourchette basse / haute moyenne). ' +
-        'Elle traduit le coût évité pour la collectivité lorsqu’une tonne de carbone n’est pas émise, ou le bénéfice social d’une tonne séquestrée supplémentaire.</p>' +
-        '<p>En pratique : pour les années retenues, un projet qui augmente le stock (reboisement, haies, restauration de sols) améliore à la fois le bilan climatique local et la valeur sociale associée. ' +
-        'La fourchette VSC permet d’estimer un ordre de grandeur prudente (min) ou plus ambitieuse (max) pour appuyer les choix d’investissement.</p>';
+        ' Dans le même temps, la <strong>valeur sociale moyenne du carbone</strong> se situe entre <strong>' + (carb.vscSeries.length ? API.r1(vscMinMean) : vMin) + '</strong> et <strong>' + (carb.vscSeries.length ? API.r1(vscMaxMean) : vMax) + ' USD par tonne de CO₂</strong> (fourchette basse et haute). Cette valeur monétaire est un indicateur économique distinct du stock physique; elle dépend de ses hypothèses de calcul.' +
+        ' Ainsi, ces deux séries peuvent éclairer l’analyse d’un projet de restauration, mais elles ne suffisent pas à démontrer son effet causal ni à établir seules sa rentabilité.';
+      mergeCommentParagraphs();
     }
   }
 
@@ -927,6 +949,7 @@
         : 'période active';
       $('nasa-note').innerHTML =
         'Point <strong>' + pt.name + '</strong>. Rayonnement solaire et évapotranspiration proviennent d’une climatologie mensuelle NASA POWER, indépendantes du choix de période <strong>' + periodText + '</strong>. Elles décrivent le régime moyen mensuel du territoire, pas une série historique modifiée par 10, 20, 30, 40 ou 50 ans.';
+      mergeCommentParagraphs();
       loaded.nasa = true;
       setStatus('Rayonnement à jour', 'live');
     } catch (e) {
@@ -942,55 +965,78 @@
   window.loadClimateProj = async function () {
     var pt = currentPoint();
     var model = ($('clim-model') && $('clim-model').value) || 'MRI_AGCM3_2_S';
-    showLoad(true, 'Chargement des projections…');
+    var modelLabels = {
+      MRI_AGCM3_2_S: 'Modèle atmosphérique fin',
+      AWI_CM_1_1_MR: 'Modèle couplé océan-climat',
+      CMCC_CM2_VHR4: 'Modèle haute résolution locale'
+    };
+    var modelLabel = modelLabels[model] || 'Modèle climatique';
+    showLoad(true, 'Chargement de l’évolution 1950–2050…');
     setStatus('Chargement…', 'load');
     try {
-      // Périodes plus courtes = moins de charge API (évite HTTP 429)
-      var hist = await API.fetchClimate(pt.lat, pt.lon, model, '2011-01-01', '2020-12-31');
-      await new Promise(function (r) { setTimeout(r, 800); }); // pause entre les 2 appels
-      var fut = await API.fetchClimate(pt.lat, pt.lon, model, '2041-01-01', '2050-12-31');
-      var h = API.annualFromDaily(API.extractDaily(hist, model));
-      var f = API.annualFromDaily(API.extractDaily(fut, model));
-      if (!h.labels.length && !f.labels.length) throw new Error('Séries CMIP vides');
+      var temperatures = {};
+      var precipitation = {};
 
-      var labels = h.labels.concat(f.labels);
-      var tHist = h.t.concat(f.labels.map(function () { return null; }));
-      var tFut = h.labels.map(function () { return null; }).concat(f.t);
-      var pHist = h.p.concat(f.labels.map(function () { return null; }));
-      var pFut = h.labels.map(function () { return null; }).concat(f.p);
-
-      CH.proj('c-proj-t', 'c-proj-p', labels, tHist, tFut, pHist, pFut);
-
-      var tH = API.r1(API.avg(h.t)), tF = API.r1(API.avg(f.t));
-      var pH = API.r0(API.avg(h.p)), pF = API.r0(API.avg(f.p));
-      var dT = (tH != null && tF != null) ? API.r1(tF - tH) : null;
-      var dP = (pH != null && pF != null) ? API.r0(pF - pH) : null;
-      var hFutIdentical = h.labels.length && f.labels.length && h.t.length && f.t.length &&
-        h.t.every(function (value, index) { return f.t[index] != null && Math.abs(value - f.t[index]) < 0.05; }) &&
-        h.p.every(function (value, index) { return f.p[index] != null && Math.abs(value - f.p[index]) < 0.5; });
-
-      if (hFutIdentical) {
-        $('proj-note').innerHTML =
-          '<p><strong>' + pt.name + '</strong> — modèle <strong>' + model + '</strong>. Périodes comparées : 2011–2020 et 2041–2050.</p>' +
-          '<p><strong>Donnée de projection non exploitable pour l’interprétation :</strong> les séries reçues pour les deux périodes sont pratiquement identiques (' + tH + ' °C / ' + pH + ' mm pour 2011–2020 et ' + tF + ' °C / ' + pF + ' mm pour 2041–2050).</p>' +
-          '<p>Le graphique reste visible pour diagnostic, mais « 0 °C » ou « 0 mm » ne signifie pas une absence réelle de changement climatique. Cette similitude peut venir d’un cache, d’un pack hors provenance ou d’une réponse API non différenciée.</p>' +
-          '<p>Avant toute utilisation opérationnelle, vérifiez que la réponse du modèle contient des données distinctes pour 2041–2050.</p>';
-      } else {
-        var tendanceT = dT == null ? '' :
-          (dT > 0.3 ? 'réchauffement sensible' : dT < -0.3 ? 'légère baisse' : 'relative stabilité');
-        var tendanceP = dP == null ? '' :
-          (dP < -30 ? 'baisse des cumuls annuels' : dP > 30 ? 'hausse des cumuls annuels' : 'cumuls proches de la période récente');
-        $('proj-note').innerHTML =
-          '<p><strong>' + pt.name + '</strong> — modèle <strong>' + model + '</strong>. Périodes comparées : 2011–2020 et 2041–2050.</p>' +
-          '<p>Température moyenne : <strong>' + tH + ' °C</strong> (2011–2020) → <strong>' + tF + ' °C</strong> (2041–2050)' +
-          (dT != null ? ', soit <strong>' + (dT > 0 ? '+' : '') + dT + ' °C</strong> (' + tendanceT + ')' : '') + '.</p>' +
-          '<p>Précipitations annuelles moyennes : <strong>' + pH + ' mm</strong> → <strong>' + pF + ' mm</strong>' +
-          (dP != null ? ' (Δ ' + (dP > 0 ? '+' : '') + dP + ' mm, ' + tendanceP + ')' : '') + '.</p>' +
-          '<p>Ces tendances sont indicatives : elles dépendent du modèle et ne remplacent pas une étude d’impact locale. Elles servent à anticiper les besoins en eau, agriculture et risques climatiques.</p>';
+      for (var start = 1950; start <= 2050; start += 30) {
+        var end = Math.min(start + 29, 2050);
+        var response = await API.fetchClimate(
+          pt.lat,
+          pt.lon,
+          model,
+          start + '-01-01',
+          end + '-12-31'
+        );
+        var annual = API.annualFromDaily(API.extractDaily(response, model));
+        annual.labels.forEach(function (year, index) {
+          temperatures[year] = annual.t[index];
+          precipitation[year] = annual.p[index];
+        });
+        await new Promise(function (resolve) { setTimeout(resolve, 150); });
       }
 
+      var labels = Object.keys(temperatures).map(Number).sort(function (a, b) { return a - b; }).map(String);
+      if (!labels.length) throw new Error('Série 1950–2099 vide');
+
+      var temperatureValues = labels.map(function (year) { return temperatures[year]; });
+      var precipitationValues = labels.map(function (year) { return precipitation[year]; });
+      var abcId = CLIM_ABC.resolveId(pt);
+      var entity = await CLIM_ABC.loadEntity(abcId);
+      if (!entity) entity = await CLIM_ABC.loadEntity(CLIM_ABC.slugify(pt.shortName || pt.name));
+      var observed = entity ? CLIM_ABC.toAnnual(entity) : { labels: [], t: [], p: [] };
+
+      CH.globalProjection(
+        'c-proj-t',
+        'c-proj-p',
+        labels,
+        temperatureValues,
+        precipitationValues,
+        observed.labels,
+        observed.t,
+        observed.p,
+        model,
+        modelLabel
+      );
+
+      var firstYear = labels[0];
+      var lastYear = labels[labels.length - 1];
+      var firstT = temperatureValues[0];
+      var lastT = temperatureValues[temperatureValues.length - 1];
+      var firstP = precipitationValues[0];
+      var lastP = precipitationValues[precipitationValues.length - 1];
+      var deltaT = firstT != null && lastT != null ? API.r1(lastT - firstT) : null;
+      var deltaP = firstP != null && lastP != null ? API.r0(lastP - firstP) : null;
+
+      $('proj-note').innerHTML =
+        '<p><strong>' + pt.name + '</strong> — le <strong>' + modelLabel + '</strong> (<strong>' + model + '</strong>) simule ici une évolution annuelle de ' + firstYear + ' à ' + lastYear + '. La température moyenne annuelle passe de <strong>' + (firstT != null ? firstT + ' °C' : '—') + '</strong> à <strong>' + (lastT != null ? lastT + ' °C' : '—') + '</strong>' +
+        (deltaT != null ? ', soit une différence de <strong>' + (deltaT > 0 ? '+' : '') + deltaT + ' °C</strong>' : '') + '.</p>' +
+        '<p>Pour les précipitations, le cumul annuel évolue de <strong>' + (firstP != null ? firstP + ' mm' : '—') + '</strong> en ' + firstYear + ' à <strong>' + (lastP != null ? lastP + ' mm' : '—') + '</strong> en ' + lastYear +
+        (deltaP != null ? ', soit une différence de <strong>' + (deltaP > 0 ? '+' : '') + deltaP + ' mm/an</strong>' : '') + '. Il s’agit des valeurs aux bornes de la série, et non d’une moyenne sur toute la période.</p>' +
+        '<p>La courbe bleue montre les observations ABC-Map; la grise, la simulation historique; la rouge, la projection future. Cette comparaison met en regard des sources distinctes : elle renseigne sur leur évolution, mais ne constitue pas à elle seule une validation du modèle. En outre, un seul modèle est affiché ici, sans scénarios SSP multiples ni intervalle d’incertitude multi-modèles.</p>' +
+        '<p>Enfin, la source testée s’arrête à 2050 pour cette configuration; les valeurs ultérieures ne sont donc pas représentées.</p>';
+      mergeCommentParagraphs();
+
       loaded.proj = true;
-      setStatus(hFutIdentical ? 'Projection à vérifier' : 'Projections à jour', hFutIdentical ? 'err' : 'live');
+      setStatus('Évolution 1950–2050 à jour', 'live');
     } catch (e) {
       console.error(e);
       setStatus('Erreur projections', 'err');
@@ -1185,6 +1231,7 @@
         '<p>Les graphiques ci-dessus reprennent les normales mensuelles de cette période. ' +
         'Les comparaisons entre plusieurs horizons (10, 20, 30 ans…) n’apparaissent que lorsque ces séries complémentaires sont disponibles sur la plateforme.</p>';
     }
+      mergeCommentParagraphs();
     setTimeout(function () { if (CH && CH.resizeAll) CH.resizeAll(); }, 40);
   };
 

@@ -357,6 +357,131 @@ window.CLIM_CHARTS = (function () {
     });
   }
 
+  function globalProjection(canvasIdT, canvasIdP, labels, temperature, precipitation, observedLabels, observedTemperature, observedPrecipitation, model, modelLabel) {
+    if (typeof Chart === 'undefined') return;
+    destroyOne(canvasIdT);
+    destroyOne(canvasIdP);
+    var elT = document.getElementById(canvasIdT);
+    var elP = document.getElementById(canvasIdP);
+    if (!elT || !elP) return;
+
+    var observedTMap = {};
+    var observedPMap = {};
+    observedLabels.forEach(function (year, index) {
+      observedTMap[year] = observedTemperature[index];
+      observedPMap[year] = observedPrecipitation[index];
+    });
+
+    var observedT = labels.map(function (year) { return observedTMap[year] != null ? observedTMap[year] : null; });
+    var observedP = labels.map(function (year) { return observedPMap[year] != null ? observedPMap[year] : null; });
+    var simulationHistoricT = labels.map(function (year) { var y = parseInt(year, 10); return y <= 2024 ? temperature[labels.indexOf(year)] : null; });
+    var simulationFutureT = labels.map(function (year) { var y = parseInt(year, 10); return y >= 2024 ? temperature[labels.indexOf(year)] : null; });
+    var simulationHistoricP = labels.map(function (year) { var y = parseInt(year, 10); return y <= 2024 ? precipitation[labels.indexOf(year)] : null; });
+    var simulationFutureP = labels.map(function (year) { var y = parseInt(year, 10); return y >= 2024 ? precipitation[labels.indexOf(year)] : null; });
+
+    charts[canvasIdT] = new Chart(elT, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Mesures réelles - 1981-2024',
+            data: observedT,
+            borderColor: '#277da1',
+            backgroundColor: 'rgba(39,125,161,0.10)',
+            fill: false,
+            tension: 0.12,
+            pointRadius: 1,
+            pointHoverRadius: 3,
+            borderWidth: 2
+          },
+          {
+            label: 'Simulation historique',
+            data: simulationHistoricT,
+            borderColor: '#687a71',
+            borderDash: [5, 4],
+            tension: 0.18,
+            pointRadius: 0,
+            borderWidth: 2
+          },
+          {
+            label: 'Projection future',
+            data: simulationFutureT,
+            borderColor: '#c44030',
+            backgroundColor: 'rgba(196,64,48,0.08)',
+            fill: true,
+            tension: 0.18,
+            pointRadius: 0,
+            borderWidth: 2
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          title: { display: true, text: 'Température moyenne annuelle', font: { size: 13 } },
+          legend: { labels: { boxWidth: 12, font: { size: 10 } } }
+        },
+        scales: {
+          x: { ticks: { maxTicksLimit: 12, font: { size: 9 }, color: '#6a8575' }, grid: { color: 'rgba(0,0,0,0.05)' } },
+          y: { ticks: { callback: function (value) { return value + ' °C'; }, font: { size: 10 }, color: '#6a8575' }, grid: { color: 'rgba(0,0,0,0.06)' } }
+        }
+      }
+    });
+
+    charts[canvasIdP] = new Chart(elP, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Mesures réelles - 1981-2024',
+            data: observedP,
+            borderColor: '#277da1',
+            backgroundColor: 'rgba(39,125,161,0.10)',
+            fill: false,
+            tension: 0.12,
+            pointRadius: 1,
+            pointHoverRadius: 3,
+            borderWidth: 2
+          },
+          {
+            label: 'Simulation historique',
+            data: simulationHistoricP,
+            borderColor: '#687a71',
+            borderDash: [5, 4],
+            tension: 0.18,
+            pointRadius: 0,
+            borderWidth: 2
+          },
+          {
+            label: 'Projection future',
+            data: simulationFutureP,
+            borderColor: '#c44030',
+            backgroundColor: 'rgba(196,64,48,0.08)',
+            fill: true,
+            tension: 0.18,
+            pointRadius: 0,
+            borderWidth: 2
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          title: { display: true, text: 'Précipitations annuelles', font: { size: 13 } },
+          legend: { labels: { boxWidth: 12, font: { size: 10 } } }
+        },
+        scales: {
+          x: { ticks: { maxTicksLimit: 12, font: { size: 9 }, color: '#6a8575' }, grid: { color: 'rgba(0,0,0,0.05)' } },
+          y: { ticks: { callback: function (value) { return value + ' mm'; }, font: { size: 10 }, color: '#6a8575' }, grid: { color: 'rgba(0,0,0,0.06)' } }
+        }
+      }
+    });
+  }
+
   function proj(canvasIdT, canvasIdP, labels, tHist, tFut, pHist, pFut) {
     if (typeof Chart === 'undefined') return;
     destroyOne(canvasIdT);
@@ -422,6 +547,7 @@ window.CLIM_CHARTS = (function () {
     forecast: forecast,
     compare: compare,
     proj: proj,
+    globalProjection: globalProjection,
     annualSeries: annualSeries,
     multiHorizon: multiHorizon
   };
